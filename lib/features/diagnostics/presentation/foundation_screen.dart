@@ -1,10 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../core/config/app_config.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../dev/design_system/showcase_screen.dart';
+import '../../../shared/widgets/branding/brand_logo.dart';
+import '../../../shared/widgets/buttons/app_button.dart';
+import '../../../shared/widgets/layout/responsive_container.dart';
+import '../../../shared/widgets/states/app_state_view.dart';
 import '../application/health_provider.dart';
 
-/// Temporary Phase 1 verification surface, replaced by the application shell.
+/// Temporary verification surface until the application shell is implemented.
 class FoundationScreen extends ConsumerWidget {
   const FoundationScreen({super.key});
 
@@ -16,39 +22,37 @@ class FoundationScreen extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+            child: ResponsiveContainer(
+              maxWidth: AppSizes.formMax,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Phase 1 · Foundation',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
+                  const BrandLogo(width: 240),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text('Application foundation', style: Theme.of(context).textTheme.headlineSmall,
+                    textAlign: TextAlign.center),
+                  const SizedBox(height: AppSpacing.lg),
                   health.when(
-                    data: (status) => Text(
-                      'Connected to ${status.name} API ${status.version}',
-                      textAlign: TextAlign.center,
+                    data: (status) => Text('Connected to ${status.name} API ${status.version}',
+                      textAlign: TextAlign.center),
+                    error: (error, stack) => const AppStateView(
+                      state: AppViewState.error, title: 'Unable to connect',
+                      message: 'Check your connection and retry.',
                     ),
-                    error: (error, stack) => const Text(
-                      'Unable to connect to the API. Check your connection and retry.',
-                      textAlign: TextAlign.center,
-                    ),
-                    loading: () => const CircularProgressIndicator(
-                      semanticsLabel: 'Checking API connection',
-                    ),
+                    loading: () => const AppStateView(state: AppViewState.loading, title: 'Checking API connection'),
                   ),
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed: health.isLoading
-                        ? null
-                        : () => ref.invalidate(apiHealthProvider),
+                  const SizedBox(height: AppSpacing.xl),
+                  AppButton(label: 'Check connection',
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Check connection'),
-                  ),
+                    fullWidth: true,
+                    onPressed: health.isLoading ? null : () => ref.invalidate(apiHealthProvider)),
+                  if (kDebugMode) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AppButton(label: 'Open design system', variant: AppButtonVariant.outlined,
+                      fullWidth: true, onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const DesignSystemShowcase()),
+                      )),
+                  ],
                 ],
               ),
             ),

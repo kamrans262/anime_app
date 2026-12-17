@@ -15,8 +15,8 @@ Project: anime_app (Android/iOS), existing Laravel backend kamrans262/anime-web,
 - Preserve existing working files; no destructive changes, backend modifications or release signing changes without review.
 
 ## Phases
-1. Audit and foundation (current).
-2. Design tokens, reusable UI, responsive system, developer-only showcase.
+1. Audit and foundation (committed; local verification pending).
+2. Design tokens, reusable UI, responsive system, developer-only showcase (current; see docs/design-system.md).
 3. API contracts, repositories, cache, auth and state.
 4. Startup, adaptive shell and GoRouter.
 5. Home, Explore/Search, Schedule.

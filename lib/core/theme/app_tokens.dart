@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+abstract final class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+  static const section = 48.0;
+}
+
+abstract final class AppRadius {
+  static const small = 8.0;
+  static const card = 12.0;
+  static const dialog = 24.0;
+  static const pill = 999.0;
+}
+
+abstract final class AppSizes {
+  static const touch = 48.0;
+  static const icon = 24.0;
+  static const posterRatio = 2 / 3;
+  static const videoRatio = 16 / 9;
+  static const contentMax = 1200.0;
+  static const formMax = 480.0;
+}
+
+abstract final class AppMotion {
+  static const press = Duration(milliseconds: 120);
+  static const standard = Duration(milliseconds: 250);
+  static const page = Duration(milliseconds: 300);
+  static const cinematic = Duration(milliseconds: 600);
+  static const curve = Curves.easeOutCubic;
+
+  static Duration of(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+}
+
+abstract final class AppTypography {
+  static TextTheme apply(TextTheme base) => base.copyWith(
+    displaySmall: base.displaySmall?.copyWith(fontWeight: FontWeight.w800),
+    headlineSmall: base.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+    titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+    titleMedium: base.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    bodyMedium: base.bodyMedium?.copyWith(height: 1.5),
+    labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+  );
+}

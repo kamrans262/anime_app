@@ -28,6 +28,10 @@ Run the local audit:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\phase1-audit.ps1
 ```
 
-Brand assets are not yet committed. Import the selected existing kit with scripts/import-branding.ps1, then generate native icons locally. See docs/architecture.md, docs/backend-contract.md and AGENTS.md.
+Compact branding images and original UI icons are committed. Import the supplied ZIP for full-resolution images and native launcher/splash generation. See docs/architecture.md, docs/backend-contract.md and AGENTS.md.
 
 Android and iOS are target platforms; desktop/web starter files are retained, not declared supported releases. No Laravel changes.
+
+## Phase 2 design system
+
+Open **Open design system** on the debug diagnostic screen to preview components. See `docs/design-system.md`. Use the supplied branding ZIP with `scripts/import-branding.ps1 -ZipPath <path>` to install full artwork. Run `flutter pub get` and then `dart format lib test`, `flutter analyze`, `flutter test`.

@@ -1,0 +1,9 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/branding/launcher.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#111111"
+  adaptive_icon_foreground: "assets/branding/adaptive-foreground.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/branding/adaptive-monochrome.png"
