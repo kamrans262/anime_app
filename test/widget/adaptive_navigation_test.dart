@@ -115,7 +115,13 @@ void main() {
         expect(decoration.shape, BoxShape.circle);
         expect(size.width, size.height);
         expect(size.width, greaterThanOrEqualTo(48));
-        expect(decoration.color, active ? AppColors.navigationIndicator : Colors.transparent);
+        expect(decoration.color, Colors.transparent);
+        if (active) {
+          final indicator = find.byKey(const ValueKey('sliding-navigation-indicator'));
+          expect(tester.getCenter(indicator).dx, closeTo(tester.getCenter(tile).dx, 0.01));
+          expect(tester.getCenter(indicator).dy, closeTo(tester.getCenter(tile).dy, 0.01));
+          expect(tester.getSize(indicator), size);
+        }
         final center = tester.getCenter(tile);
         final text = find.descendant(of: tile, matching: find.text(label));
         final icon = find.descendant(of: tile, matching: find.byType(BrandIcon));
@@ -123,7 +129,13 @@ void main() {
         expect((tester.getCenter(icon) - center).distance, lessThan(size.width / 2));
       }
       verify('home', 'Home', true);
+      final indicator = find.byKey(const ValueKey('sliding-navigation-indicator'));
+      final before = tester.getCenter(indicator).dx;
       await tester.tap(find.text('Explore'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(tester.getCenter(indicator).dx, greaterThan(before));
+      expect(tester.getCenter(indicator).dx, lessThan(tester.getCenter(find.byKey(const ValueKey('bottom-tab-explore'))).dx));
       await tester.pumpAndSettle();
       expect(selected, 1);
       verify('home', 'Home', false);

@@ -39,9 +39,23 @@ class AppImage extends StatelessWidget {
             fit: BoxFit.cover,
             cacheWidth: width.clamp(1, 1600).toInt(),
             semanticLabel: semanticLabel,
-            loadingBuilder: (context, child, progress) => progress == null
-                ? child
-                : AppSkeleton(aspectRatio: aspectRatio),
+            frameBuilder: (context, child, frame, synchronous) {
+              if (synchronous || MediaQuery.disableAnimationsOf(context)) {
+                return frame == null ? AppSkeleton(aspectRatio: aspectRatio) : child;
+              }
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppSkeleton(aspectRatio: aspectRatio),
+                  AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: AppMotion.standard,
+                    curve: AppMotion.curve,
+                    child: child,
+                  ),
+                ],
+              );
+            },
             errorBuilder: (_, error, stack) => const _ImageFallback(),
           );
         },

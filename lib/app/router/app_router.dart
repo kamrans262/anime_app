@@ -22,6 +22,7 @@ import '../../shared/widgets/layout/app_header.dart';
 import '../../shared/widgets/layout/app_scaffold.dart';
 import '../shell/app_shell.dart';
 import 'app_routes.dart';
+import 'motion_navigation.dart';
 
 class RouterRefresh extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -60,7 +61,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
       GoRoute(path: AppRoutes.startup, builder: (_, _) => const SplashScreen()),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (context, shell, children) => MotionBranchContainer(index: shell.currentIndex, children: children),
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         branches: [
@@ -108,42 +110,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.accountLibrary,
-        builder: (_, _) => const LibraryScreen(),
+        pageBuilder: (context, state) => motionPage(context, state, const LibraryScreen()),
       ),
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (_, state) => SignInScreen(
-          returnTo: AppRoutes.safeDestination(
-            state.uri.queryParameters['next'],
-          ),
-        ),
+        pageBuilder: (context, state) => motionPage(context, state, SignInScreen(returnTo: AppRoutes.safeDestination(state.uri.queryParameters['next']))),
       ),
       GoRoute(
         path: AppRoutes.notifications,
-        builder: (_, _) => const NotificationsScreen(),
+        pageBuilder: (context, state) => motionPage(context, state, const NotificationsScreen()),
       ),
       GoRoute(
         path: '/anime/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
-          return id == null || id <= 0
-              ? const UnknownRouteScreen()
-              : PlayAnimeScreen(id: id);
+          return motionPage(context, state, id == null || id <= 0 ? const UnknownRouteScreen() : PlayAnimeScreen(id: id));
         },
       ),
       GoRoute(
         path: '/episode/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
-          return id == null || id <= 0
-              ? const UnknownRouteScreen()
-              : EpisodeRouteScreen(id: id);
+          return motionPage(context, state, id == null || id <= 0 ? const UnknownRouteScreen() : EpisodeRouteScreen(id: id));
         },
       ),
       if (kDebugMode)
         GoRoute(
           path: AppRoutes.diagnostics,
-          builder: (_, _) => const FoundationScreen(),
+          pageBuilder: (context, state) => motionPage(context, state, const FoundationScreen()),
         ),
     ],
     errorBuilder: (_, _) => const UnknownRouteScreen(),

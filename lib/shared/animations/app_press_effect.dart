@@ -4,10 +4,11 @@ import '../../core/theme/app_tokens.dart';
 
 /// Adds pointer feedback without taking ownership of the button's tap gesture.
 class AppPressEffect extends StatefulWidget {
-  const AppPressEffect({super.key, required this.child, required this.enabled});
+  const AppPressEffect({super.key, required this.child, required this.enabled, this.pressedScale = 0.97});
 
   final Widget child;
   final bool enabled;
+  final double pressedScale;
 
   @override
   State<AppPressEffect> createState() => _AppPressEffectState();
@@ -38,9 +39,9 @@ class _AppPressEffectState extends State<AppPressEffect> {
       onPointerUp: _release,
       onPointerCancel: _release,
       child: AnimatedScale(
-        scale: _pointer == null ? 1 : 0.98,
-        duration: AppMotion.press,
-        curve: AppMotion.curve,
+        scale: _pointer == null ? 1 : widget.pressedScale,
+        duration: _pointer == null ? AppMotion.selection : AppMotion.press,
+        curve: _pointer == null ? AppMotion.settle : AppMotion.curve,
         child: widget.child,
       ),
     );

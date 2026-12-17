@@ -19,6 +19,7 @@ abstract final class AppFeedback {
   }) async =>
       await showDialog<bool>(
         context: context,
+        animationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.page), reverseDuration: AppMotion.of(context, AppMotion.standard), curve: AppMotion.curve),
         builder: (context) => AlertDialog(
           title: Text(title),
           content: Text(message),
@@ -45,6 +46,7 @@ abstract final class AppFeedback {
         context: context,
         useSafeArea: true,
         isScrollControlled: true,
+        sheetAnimationStyle: AnimationStyle(duration: AppMotion.of(context, AppMotion.page), reverseDuration: AppMotion.of(context, AppMotion.standard)),
         constraints: const BoxConstraints(maxWidth: AppSizes.formMax),
         builder: (context) => Padding(
           padding: EdgeInsets.only(

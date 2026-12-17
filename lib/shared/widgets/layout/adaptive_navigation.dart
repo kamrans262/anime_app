@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/responsive/app_breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../branding/brand_icon.dart';
+import '../../animations/app_press_effect.dart';
 
 class AppDestination {
   const AppDestination(this.label, this.glyph);
@@ -111,7 +113,7 @@ class FloatingBottomNavigation extends StatelessWidget {
               MediaQuery.textScalerOf(context).scale(11) <= 13 &&
               slotWidth >= 48;
           final diameter = slotWidth.clamp(48.0, 64.0).toDouble();
-          return IntrinsicHeight(
+          Widget row(double position) => IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -122,10 +124,41 @@ class FloatingBottomNavigation extends StatelessWidget {
                       destination: destinations[index],
                       selected: selectedIndex == index,
                       diameter: circular ? diameter : null,
-                      onTap: () => onSelected(index),
+                      indicatorBehind: circular,
+                      emphasis: circular ? (1 - (position - index).abs()).clamp(0.0, 1.0).toDouble() : (selectedIndex == index ? 1 : 0),
+                      onTap: () {
+                        if (index != selectedIndex) HapticFeedback.selectionClick();
+                        onSelected(index);
+                      },
                     ),
                   ),
                 ],
+              ],
+            ),
+          );
+          if (!circular) return row(selectedIndex.toDouble());
+          return TweenAnimationBuilder<double>(
+            tween: Tween(end: selectedIndex.toDouble()),
+            duration: AppMotion.of(context, AppMotion.page),
+            curve: AppMotion.curve,
+            builder: (context, position, _) => Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Positioned(
+                  left: position * (slotWidth + 2) + (slotWidth - diameter) / 2,
+                  child: IgnorePointer(
+                    child: Container(
+                      key: const ValueKey('sliding-navigation-indicator'),
+                      width: diameter,
+                      height: diameter,
+                      decoration: const BoxDecoration(
+                        color: AppColors.navigationIndicator,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+                row(position),
               ],
             ),
           );
@@ -140,24 +173,30 @@ class _FloatingDestination extends StatelessWidget {
     required this.destination,
     required this.selected,
     required this.diameter,
+    required this.indicatorBehind,
+    required this.emphasis,
     required this.onTap,
   });
   final AppDestination destination;
   final bool selected;
   final double? diameter;
+  final bool indicatorBehind;
+  final double emphasis;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected
-        ? AppColors.navigationSelected
-        : AppColors.navigationInactive;
+    final color = Color.lerp(
+      AppColors.navigationInactive, AppColors.navigationSelected, emphasis,
+    )!;
     const radius = BorderRadius.all(Radius.circular(AppRadius.pill));
     final circular = diameter != null;
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
+      child: AppPressEffect(
+        enabled: true,
+        child: Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: radius,
@@ -169,13 +208,13 @@ class _FloatingDestination extends StatelessWidget {
             child: Center(
               child: AnimatedContainer(
                 key: ValueKey('bottom-tab-${destination.glyph.name}'),
-                duration: AppMotion.of(context, AppMotion.press),
+                duration: AppMotion.of(context, AppMotion.selection),
                 curve: AppMotion.curve,
                 width: diameter ?? double.infinity,
                 height: diameter,
                 constraints: const BoxConstraints(minHeight: 48),
                 decoration: BoxDecoration(
-                  color: selected
+                  color: selected && !indicatorBehind
                       ? AppColors.navigationIndicator
                       : Colors.transparent,
                   shape: circular ? BoxShape.circle : BoxShape.rectangle,
@@ -189,7 +228,12 @@ class _FloatingDestination extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    BrandIcon(destination.glyph, color: color, size: 23),
+                    AnimatedScale(
+                      scale: selected ? 1.06 : 1,
+                      duration: AppMotion.of(context, AppMotion.selection),
+                      curve: AppMotion.settle,
+                      child: BrandIcon(destination.glyph, color: color, size: 23),
+                    ),
                     const SizedBox(height: 3),
                     Text(
                       destination.label,
@@ -209,6 +253,7 @@ class _FloatingDestination extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

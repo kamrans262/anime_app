@@ -6,6 +6,8 @@ import '../../../../app/router/app_routes.dart';
 import '../../../../core/network/json_contract.dart' as api;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../shared/animations/app_press_effect.dart';
+import '../../../../shared/animations/motion_entrance.dart';
 import '../../../catalog/application/catalog_providers.dart';
 import '../../../catalog/domain/catalog_models.dart';
 import '../../application/watch_catalog.dart';
@@ -59,10 +61,9 @@ class _EpisodePickerState extends ConsumerState<EpisodePicker> {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        _EpisodeRail(
+        MotionEntrance(
           key: ValueKey(selected),
-          seasonId: selected,
-          active: selected == episode.seasonId ? episode : null,
+          child: _EpisodeRail(seasonId: selected, active: selected == episode.seasonId ? episode : null),
         ),
       ],
     );
@@ -226,9 +227,15 @@ class _NumberTile extends StatelessWidget {
     button: true,
     excludeSemantics: true,
     onTap: onTap,
-    child: Material(
-      color: selected ? AppColors.primary : AppColors.elevatedSurface,
-      borderRadius: BorderRadius.circular(AppRadius.small),
+    child: AppPressEffect(
+      enabled: true,
+      pressedScale: 0.94,
+      child: AnimatedContainer(
+      duration: AppMotion.of(context, AppMotion.selection),
+      curve: AppMotion.curve,
+      decoration: BoxDecoration(color: selected ? AppColors.primary : AppColors.elevatedSurface, borderRadius: BorderRadius.circular(AppRadius.small)),
+      child: Material(
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.small),
@@ -250,6 +257,8 @@ class _NumberTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+      ),
       ),
     ),
   );

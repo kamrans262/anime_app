@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../shared/animations/app_press_effect.dart';
 import '../../../../shared/widgets/media/app_image.dart';
 
 /// Reserve identical two-line title and one-line subtitle space in every grid
@@ -23,7 +24,9 @@ class AnimeCard extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     return Semantics(
       button: onTap != null,
-      child: InkWell(
+      child: AppPressEffect(
+        enabled: onTap != null,
+        child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Column(
@@ -56,6 +59,7 @@ class AnimeCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

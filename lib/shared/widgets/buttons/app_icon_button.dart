@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../animations/app_press_effect.dart';
 
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
@@ -14,7 +15,9 @@ class AppIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) => AppPressEffect(
+    enabled: onPressed != null,
+    child: IconButton(
     constraints: const BoxConstraints(
       minWidth: AppSizes.touch,
       minHeight: AppSizes.touch,
@@ -22,5 +25,6 @@ class AppIconButton extends StatelessWidget {
     tooltip: tooltip,
     onPressed: onPressed,
     icon: icon,
+    ),
   );
 }

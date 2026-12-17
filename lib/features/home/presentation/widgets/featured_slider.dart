@@ -164,7 +164,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                       scale: 1 - distance * 0.055,
                       child: Opacity(
                         opacity: 1 - distance * 0.22,
-                        child: child,
+                        child: Transform.translate(offset: Offset(offset.clamp(-1.0, 1.0).toDouble() * 12, 0), child: child),
                       ),
                     );
                   },
@@ -257,7 +257,13 @@ class _FeaturedSlide extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          AppImage(url: artwork, aspectRatio: AppSizes.videoRatio),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 1.025, end: 1.0),
+            duration: AppMotion.of(context, AppMotion.cinematic),
+            curve: AppMotion.curve,
+            child: AppImage(url: artwork, aspectRatio: AppSizes.videoRatio),
+            builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+          ),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

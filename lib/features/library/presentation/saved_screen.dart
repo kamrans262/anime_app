@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../shared/animations/motion_entrance.dart';
 import '../../../shared/widgets/layout/tab_content.dart';
 import '../../../shared/widgets/layout/two_column_grid.dart';
 import '../../../shared/widgets/states/async_content.dart';
@@ -27,7 +29,11 @@ class SavedScreen extends ConsumerWidget {
             ref.invalidate(savedStoreProvider);
             ref.invalidate(localSavedProvider);
           },
-          builder: (items) => items.isEmpty
+          builder: (items) => AnimatedSize(
+            duration: AppMotion.of(context, AppMotion.standard),
+            curve: AppMotion.curve,
+            alignment: Alignment.topCenter,
+            child: items.isEmpty
               ? const AppStateView(
                   state: AppViewState.empty,
                   title: 'No saved anime yet',
@@ -36,8 +42,9 @@ class SavedScreen extends ConsumerWidget {
               : TwoColumnGrid(
                   itemCount: items.length,
                   itemBuilder: (_, index) =>
-                      PlayableAnimeCard(anime: items[index]),
-                ),
+                      MotionEntrance(key: ValueKey(items[index].id), order: index, child: PlayableAnimeCard(anime: items[index])),
+                ),,
+          ),
         ),
       ],
     ),

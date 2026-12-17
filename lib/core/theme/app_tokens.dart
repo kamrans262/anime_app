@@ -28,11 +28,14 @@ abstract final class AppSizes {
 
 abstract final class AppMotion {
   static const press = Duration(milliseconds: 120);
+  static const selection = Duration(milliseconds: 200);
   static const standard = Duration(milliseconds: 250);
-  static const page = Duration(milliseconds: 300);
-  static const cinematic = Duration(milliseconds: 600);
+  static const tab = Duration(milliseconds: 280);
+  static const page = Duration(milliseconds: 350);
+  static const cinematic = Duration(milliseconds: 650);
   static const skeleton = Duration(milliseconds: 900);
-  static const curve = Curves.easeOutCubic;
+  static const curve = Cubic(0.22, 1, 0.36, 1);
+  static const settle = Curves.easeOutBack;
 
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

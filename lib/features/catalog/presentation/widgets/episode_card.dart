@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../shared/animations/app_press_effect.dart';
 import '../../../../shared/widgets/indicators/app_progress_bar.dart';
 import '../../../../shared/widgets/media/app_image.dart';
 
@@ -21,7 +22,9 @@ class EpisodeCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => AppPressEffect(
+    enabled: onTap != null,
+    child: InkWell(
     onTap: onTap,
     borderRadius: BorderRadius.circular(AppRadius.card),
     child: Padding(
@@ -53,6 +56,7 @@ class EpisodeCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     ),
   );
 }

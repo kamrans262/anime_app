@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../animations/app_press_effect.dart';
+
 class AppFilterChip extends StatelessWidget {
   const AppFilterChip({
     super.key,
@@ -13,9 +15,12 @@ class AppFilterChip extends StatelessWidget {
   final ValueChanged<bool>? onSelected;
 
   @override
-  Widget build(BuildContext context) => FilterChip(
+  Widget build(BuildContext context) => AppPressEffect(
+    enabled: onSelected != null,
+    child: FilterChip(
     label: Text(label),
     selected: selected,
     onSelected: onSelected,
+    ),
   );
 }

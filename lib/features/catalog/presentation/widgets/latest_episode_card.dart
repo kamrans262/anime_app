@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../shared/animations/app_press_effect.dart';
 import '../../../../shared/widgets/media/app_image.dart';
 import '../../domain/catalog_models.dart';
 
@@ -12,7 +13,9 @@ class LatestEpisodeCard extends StatelessWidget {
   final Episode episode;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) => AppPressEffect(
+    enabled: true,
+    child: InkWell(
     onTap: () => context.push(AppRoutes.episode(episode.id)),
     borderRadius: BorderRadius.circular(AppRadius.card),
     child: Column(
@@ -70,6 +73,7 @@ class LatestEpisodeCard extends StatelessWidget {
           ),
         ),
       ],
+    ),
     ),
   );
 }

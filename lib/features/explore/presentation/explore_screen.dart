@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/buttons/app_button.dart';
+import '../../../shared/animations/motion_entrance.dart';
 import '../../../shared/widgets/inputs/app_search_bar.dart';
 import '../../../shared/widgets/layout/adaptive_grid.dart';
 import '../../../shared/widgets/layout/section_header.dart';
@@ -130,12 +131,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       captionHeight: 64,
                       itemBuilder: (context, index) {
                         final anime = result.items[index];
-                        return PlayableAnimeCard(
+                        return MotionEntrance(
+                          key: ValueKey((_filter, anime.id)),
+                          order: index,
+                          child: PlayableAnimeCard(
                           anime: anime,
                           subtitle: [
                             anime.status,
                             if (anime.year != null) '${anime.year}',
                           ].join(' · '),
+                        ),
                         );
                       },
                     )
