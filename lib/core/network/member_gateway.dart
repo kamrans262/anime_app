@@ -7,9 +7,10 @@ import 'api_gateway.dart';
 import 'json_contract.dart';
 
 /// Scoped to the currently verified account. No private response is persisted.
-final memberGatewayProvider = Provider<MemberGateway>((ref) {
-  final session = ref.watch(authProvider).asData?.value;
-  if (session == null || session.expired) {
+final memberGatewayProvider = Provider.autoDispose.family<MemberGateway, Object>((ref, scope) {
+  final current = ref.watch(memberScopeProvider);
+  final session = ref.read(authProvider).asData?.value;
+  if (session == null || current != scope || session.expired) {
     throw const ApiFailure(FailureKind.unauthorized, 'Sign in first.');
   }
   final cancellation = CancelToken();

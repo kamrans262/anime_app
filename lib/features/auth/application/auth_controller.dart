@@ -13,6 +13,12 @@ final currentMemberProvider = Provider<Member?>(
   (ref) => ref.watch(authProvider).asData?.value?.member,
 );
 
+/// A fresh opaque identity for each login, never a token or user ID.
+final memberScopeProvider = Provider<Object?>((ref) {
+  final session = ref.watch(authProvider).asData?.value;
+  return session == null || session.expired ? null : session.scope;
+});
+
 class AuthController extends AsyncNotifier<MemberSession?> {
   bool _busy = false;
   @override

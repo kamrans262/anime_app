@@ -4,9 +4,7 @@ import '../../../core/network/member_gateway.dart';
 import '../../../core/network/json_contract.dart';
 import '../domain/notification_models.dart';
 
-final notificationRepositoryProvider = Provider<NotificationRepository>(
-  (ref) => NotificationRepository(ref.watch(memberGatewayProvider)),
-);
+final notificationRepositoryProvider = Provider.autoDispose.family<NotificationRepository, Object>((ref, scope) => NotificationRepository(ref.watch(memberGatewayProvider(scope))));
 
 final class NotificationRepository {
   const NotificationRepository(this._api);

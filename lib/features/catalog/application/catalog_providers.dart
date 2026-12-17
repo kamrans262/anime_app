@@ -49,3 +49,8 @@ final sourcesProvider = FutureProvider.autoDispose
       return (await ref.watch(catalogRepositoryProvider.future))
           .sources(id, cancelToken: cancel);
     }, retry: (_, error) => null);
+
+final cachedHomeProvider = FutureProvider.autoDispose<CachedValue<HomeFeed>?>((ref) async => (await ref.watch(catalogRepositoryProvider.future)).cachedHome(), retry: (_, error) => null);
+final latestPageProvider = FutureProvider.autoDispose.family((ref, int page) async => (await ref.watch(catalogRepositoryProvider.future)).latest(page: page), retry: (_, error) => null);
+final seasonDetailsProvider = FutureProvider.autoDispose.family((ref, int id) async => (await ref.watch(catalogRepositoryProvider.future)).season(id), retry: (_, error) => null);
+final episodePageProvider = FutureProvider.autoDispose.family((ref, (int, int) key) async => (await ref.watch(catalogRepositoryProvider.future)).episodes(key.$1, page: key.$2), retry: (_, error) => null);

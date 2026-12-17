@@ -23,7 +23,8 @@ final class MemberSession {
     required this.token,
     required this.expiresAt,
     required this.member,
-  }) {
+    Object? scope,
+  }) : scope = scope ?? Object() {
     if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(token)) {
       throw const FormatException('Invalid session token.');
     }
@@ -31,9 +32,10 @@ final class MemberSession {
   final String token;
   final DateTime expiresAt;
   final Member member;
+  final Object scope;
   bool get expired => !expiresAt.isAfter(DateTime.now());
   MemberSession withMember(Member value) =>
-      MemberSession(token: token, expiresAt: expiresAt, member: value);
+      MemberSession(token: token, expiresAt: expiresAt, member: value, scope: scope);
   factory MemberSession.fromJson(Json j) {
     if (j['token_type'] != 'Bearer') {
       throw const FormatException('Unsupported session type.');

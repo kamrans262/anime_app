@@ -55,3 +55,23 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Build iOS simulator app
         run: flutter build ios --simulator --debug --no-codesign
+
+  live-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify deployed public status and home endpoints
+        run: |
+          base=https://lively-azure-snail-57.hostingersite.com/api/v1
+          curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/status" -o status.json
+          curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/home" -o home.json
+          python - <<'PY'
+          import json
+          with open('status.json') as f:
+              status = json.load(f)['data']
+          assert status['api_version'] == 'v1' and status['status'] == 'ok'
+          with open('home.json') as f:
+              home = json.load(f)['data']
+          assert all(isinstance(home[k], list) for k in ('featured', 'latest', 'recent'))
+          print('Public API status and home contract verified')
+          PY

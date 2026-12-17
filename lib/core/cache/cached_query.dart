@@ -16,6 +16,18 @@ final class CachedQuery {
   final DateTime Function() _now;
   final _pending = <String, Future<Object?>>{};
 
+  /// Read-only snapshot for immediate rendering while the network provider refreshes.
+  Future<CachedValue<T>?> peek<T>(String key, Duration ttl, T Function(Object?) parse) async {
+    try {
+      final entry = await cache.read(key);
+      if (entry == null) return null;
+      return CachedValue(parse(entry.value), stale: !entry.fresh(ttl, _now()), fromCache: true);
+    } catch (_) {
+      await cache.remove(key).catchError((Object _) {});
+      return null;
+    }
+  }
+
   Future<CachedValue<T>> get<T>(
     String key,
     Duration ttl,
