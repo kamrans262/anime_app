@@ -1,5 +1,6 @@
 abstract final class AppRoutes {
   static const home = '/home';
+  static const latest = '/latest';
   static const explore = '/explore';
   static const schedule = '/schedule';
   static const library = '/library';
@@ -24,6 +25,7 @@ abstract final class AppRoutes {
     }
     if ({
       home,
+      latest,
       explore,
       schedule,
       library,

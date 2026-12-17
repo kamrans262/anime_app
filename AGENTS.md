@@ -18,8 +18,8 @@ Project: anime_app (Android/iOS), existing Laravel backend kamrans262/anime-web,
 1. Audit and foundation (committed; local verification pending).
 2. Design tokens, reusable UI, responsive system, developer-only showcase (implemented; confirm current CI results; see docs/design-system.md).
 3. API contracts, repositories, cache, auth and state (implemented; see docs/data-architecture.md).
-4. Startup, adaptive shell and GoRouter (current; see docs/navigation.md).
-5. Home, Explore/Search, Schedule.
+4. Startup, adaptive shell and GoRouter (implemented; see docs/navigation.md).
+5. Home, Explore/Search, Schedule (current; see docs/discovery.md).
 6. Details, seasons, episodes, official playback.
 7. Account, Library, Notifications, Profile.
 8. Tests, security, accessibility, profiling and release.

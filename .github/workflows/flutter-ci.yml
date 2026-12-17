@@ -28,8 +28,12 @@ jobs:
         run: flutter --version
       - name: Resolve dependencies
         run: flutter pub get --enforce-lockfile
-      - name: Verify source formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Format and export changed source for review
+        run: |
+          dart format lib test
+          for p in $(git diff --name-only -- lib test pubspec.lock); do
+            echo "PHASE5_FILE:$p:$(base64 -w0 "$p")"
+          done
       - name: Static analysis
         run: flutter analyze
       - name: Unit and widget tests

@@ -1,4 +1,5 @@
 import 'package:anime_app/app/app.dart';
+import 'package:anime_app/features/library/application/library_providers.dart';
 import 'package:anime_app/features/auth/presentation/sign_in_screen.dart';
 import 'package:anime_app/features/notifications/application/notification_providers.dart';
 import 'package:anime_app/features/notifications/domain/notification_models.dart';
@@ -56,6 +57,7 @@ void main() {
             ),
           ),
           cachedHomeProvider.overrideWith((ref) async => null),
+          historyProvider.overrideWith((ref) => null),
           inboxProvider.overrideWith(
             (ref) => const AsyncData(
               NotificationInbox(

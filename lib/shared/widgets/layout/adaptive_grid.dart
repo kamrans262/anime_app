@@ -11,11 +11,13 @@ class AdaptiveSliverGrid extends StatelessWidget {
     required this.itemBuilder,
     this.minCardWidth = 140,
     this.aspectRatio = AppSizes.posterRatio,
+    this.captionHeight = 0,
   });
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
   final double minCardWidth;
   final double aspectRatio;
+  final double captionHeight;
 
   @override
   Widget build(BuildContext context) => SliverLayoutBuilder(
@@ -29,7 +31,13 @@ class AdaptiveSliverGrid extends StatelessWidget {
         mainAxisSpacing: AppSpacing.md,
         crossAxisSpacing: AppSpacing.md,
         childAspectRatio: aspectRatio,
+        mainAxisExtent: captionHeight == 0 ? null : _extent(context, constraints.crossAxisExtent),
       ),
     ),
   );
+  double _extent(BuildContext context, double width) {
+    final count = AppBreakpoints.columns(width, minCardWidth: minCardWidth);
+    final cardWidth = (width - (count - 1) * AppSpacing.md) / count;
+    return cardWidth / aspectRatio + captionHeight * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+  }
 }

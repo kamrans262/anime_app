@@ -19,6 +19,7 @@ class AppSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppTextField(
     label: 'Search anime',
+    maxLength: 100,
     controller: controller,
     onChanged: onChanged,
     onSubmitted: onSubmitted,

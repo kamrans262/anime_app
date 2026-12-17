@@ -9,6 +9,7 @@ import '../../features/catalog/presentation/route_detail_screen.dart';
 import '../../features/diagnostics/presentation/foundation_screen.dart';
 import '../../features/explore/presentation/explore_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/home/presentation/latest_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -106,6 +107,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: AppRoutes.latest, builder: (_, _) => const LatestScreen()),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (_, state) => SignInScreen(

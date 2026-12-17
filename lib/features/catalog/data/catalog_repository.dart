@@ -53,13 +53,19 @@ final class CatalogRepository {
     CatalogFilter filter, {
     int page = 1,
     bool refresh = false,
-  }) => _read(
-    'animes',
-    const Duration(minutes: 2),
-    (j) => Page.fromJson(j, Anime.fromJson),
-    query: filter.toQuery(page),
-    refresh: refresh,
-  );
+    CancelToken? cancelToken,
+  }) async {
+    // Typed queries may contain personal text; keep them out of persistent cache.
+    if (filter.query.trim().isNotEmpty) {
+      try {
+        final raw = await _api.request('animes', query: filter.toQuery(page), cancelToken: cancelToken);
+        return CachedValue(Page.fromJson(raw, Anime.fromJson), stale: false, fromCache: false);
+      } on FormatException {
+        throw const ApiFailure(FailureKind.invalidResponse, 'Unexpected search response.');
+      }
+    }
+    return _read('animes', const Duration(minutes: 2), (j) => Page.fromJson(j, Anime.fromJson), query: filter.toQuery(page), refresh: refresh);
+  }
   Future<CachedValue<Anime>> anime(int id, {bool refresh = false}) => _read(
     'animes/$id',
     const Duration(minutes: 10),

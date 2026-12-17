@@ -13,8 +13,10 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
+    this.maxLength,
   });
   final String label;
+  final int? maxLength;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final FormFieldValidator<String>? validator;
@@ -28,6 +30,7 @@ class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
+    maxLength: maxLength,
     onChanged: onChanged,
     validator: validator,
     obscureText: obscureText,
@@ -36,6 +39,7 @@ class AppTextField extends StatelessWidget {
     onFieldSubmitted: onSubmitted,
     decoration: InputDecoration(
       labelText: label,
+      counterText: maxLength == null ? null : '',
       prefixIcon: leading,
       suffixIcon: trailing,
     ),

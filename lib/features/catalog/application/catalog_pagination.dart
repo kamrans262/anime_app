@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/cache/cached_query.dart';
@@ -30,11 +31,18 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
   CatalogPages(this.filter);
   final CatalogFilter filter;
   int _generation = 0;
+  CancelToken? _active;
+  CancelToken _nextRequest() {
+    _active?.cancel();
+    return _active = CancelToken();
+  }
   @override
   Future<CatalogPageState> build() async {
     _generation++;
+    final token = _nextRequest();
+    ref.onDispose(() => _active?.cancel());
     final repo = await ref.watch(catalogRepositoryProvider.future);
-    return _state(await repo.animes(filter));
+    return _state(await repo.animes(filter, cancelToken: token));
   }
 
   CatalogPageState _state(CachedValue<Page<Anime>> result) => CatalogPageState(
@@ -46,6 +54,7 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
 
   Future<void> refresh() async {
     final generation = ++_generation;
+    final token = _nextRequest();
     final old = state.asData?.value;
     if (old == null) {
       state = const AsyncLoading();
@@ -63,7 +72,7 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
     final result = await AsyncValue.guard(
       () async => _state(
         await (await ref.read(catalogRepositoryProvider.future))
-            .animes(filter, refresh: true),
+            .animes(filter, refresh: true, cancelToken: token),
       ),
     );
     if (ref.mounted && generation == _generation) {
@@ -85,6 +94,7 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
     final old = state.asData?.value;
     if (old == null || old.loadingMore || !old.hasMore) return;
     final generation = _generation;
+    final token = _nextRequest();
     state = AsyncData(
       CatalogPageState(
         items: old.items,
@@ -96,7 +106,7 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
     );
     try {
       final next = await (await ref.read(catalogRepositoryProvider.future))
-          .animes(filter, page: old.page + 1);
+          .animes(filter, page: old.page + 1, cancelToken: token);
       if (!ref.mounted || generation != _generation) return;
       final items = {
         for (final item in old.items) item.id: item,

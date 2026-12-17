@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../states/app_skeleton.dart';
 
-/// Central image surface. Persistent image caching is introduced in Phase 3.
+/// Shared HTTPS artwork surface with bounded decoded image size.
 class AppImage extends StatelessWidget {
   const AppImage({
     super.key,
@@ -24,7 +24,8 @@ class AppImage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final uri = Uri.tryParse(url ?? '');
-          if (uri == null || !uri.hasAuthority || uri.scheme != 'https') {
+          if (uri == null || !uri.hasAuthority || uri.host.isEmpty ||
+              uri.userInfo.isNotEmpty || uri.scheme != 'https') {
             return const _ImageFallback();
           }
           final width =
