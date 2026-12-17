@@ -78,15 +78,9 @@ abstract final class AppTheme {
           borderSide: const BorderSide(color: AppColors.highlight, width: 2),
         ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.navigationSurface,
-        indicatorColor: AppColors.navigationIndicator,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-          color: states.contains(WidgetState.selected) ? Colors.white : AppColors.navigationInactive,
-          fontSize: 11,
-          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
-        )),
-        overlayColor: WidgetStatePropertyAll(Colors.white12),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.elevatedSurface,
       ),
       navigationRailTheme: const NavigationRailThemeData(
         backgroundColor: AppColors.surface,

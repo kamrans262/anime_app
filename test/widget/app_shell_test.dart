@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:anime_app/shared/widgets/layout/adaptive_navigation.dart';
+
 import 'package:anime_app/app/app.dart';
 import 'package:anime_app/features/library/application/library_providers.dart';
 import 'package:anime_app/features/auth/presentation/sign_in_screen.dart';
@@ -138,7 +140,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Latest episodes'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(FloatingBottomNavigation), findsOneWidget);
       await tester.tap(find.text('Schedule'));
       await tester.pumpAndSettle();
       expect(find.text('No scheduled releases'), findsOneWidget);
