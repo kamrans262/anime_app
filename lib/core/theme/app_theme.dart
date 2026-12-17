@@ -23,6 +23,7 @@ abstract final class AppTheme {
     );
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.body,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
     );

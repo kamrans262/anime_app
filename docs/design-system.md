@@ -1,9 +1,11 @@
-# Phase 2 design system
+# Donghua4All shared design system
 
-Use the brand colors, AppTheme, AppSpacing, AppRadius, AppSizes, AppMotion and AppTypography. Fonts use the system Material fallback until licensed Outfit and Inter font files are provided. Avoid arbitrary styles and duplicated components.
+Use AppColors, AppTheme, AppSpacing, AppRadius, AppSizes, AppMotion and AppTypography. Outfit and Inter variable fonts are bundled from google/fonts under the SIL Open Font License; see assets/fonts. No runtime font downloads.
 
-Widgets introduced: AppButton (five variants, loading, disabled, full width), AppIconButton, AppTextField, BrandLogo, BrandIcon, ResponsiveContainer, AdaptiveSliverGrid, AdaptiveNavigation, SectionHeader, AppStateView, AppSkeleton, AppFeedback, AppBadge, AppImage and AnimeCard. These are presentation-only. The diagnostic page reuses them, and its debug-only design system link opens interactive previews. No fake catalog data in production.
+The Material UI implementation uses the official standalone material_ui package for Flutter 3.50. Reuse shared buttons, text fields, search bar, filter chips, progress bars, brand assets, image surfaces, responsive shell/header, adaptive navigation, lazy grids, feedback, skeletons and screen states. Use AnimeCard, EpisodeCard and SeasonCard for catalog content. Keep state ownership in Riverpod or the caller.
 
-The checked-in logo and emblem are lightweight derived PNGs from the uploaded kit; the 12 UI SVGs are exact kit artwork. Run scripts/import-branding.ps1 with the original ZIP to replace those previews with the full-resolution originals and install native launcher/splash art. The script also copies website assets when a local Laravel checkout is supplied. Use a single selected kit across platforms. All generated native outputs and asset changes should be reviewed and committed locally.
+The developer-only showcase exercises the same components. Tests cover shared controls, navigation constraints, the showcase at four window sizes and API/configuration contracts. No fake catalog data in production.
 
-Static skeletons and built-in Material motion are deliberately used initially. Add brand motion and persistent image caching in their later phases. The design system is not the full streaming app.
+Original full-resolution brand and native icon/splash files are supplied separately in Donghua4All_Brand_Kit.zip; import with scripts/import-branding.ps1 -ZipPath <path> -GenerateNative. Compact logo and emblem and matching SVGs are committed. Actual device playback and release signing are outside Phase 2.
+
+Use CI to confirm analyzer, tests and Android debug builds. Do not claim passing checks until their results have been inspected.

@@ -13,7 +13,6 @@ class DonghuaApp extends StatelessWidget {
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      builder: (context, child) => MaterialUiCompatibilityBridge(child: child!),
       home: const FoundationScreen(),
     );
   }

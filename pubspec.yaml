@@ -63,6 +63,15 @@ flutter:
   assets:
     - assets/branding/
     - assets/branding/ui/
+    - assets/fonts/Outfit-OFL.txt
+    - assets/fonts/Inter-OFL.txt
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:
