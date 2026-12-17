@@ -6,6 +6,8 @@ The Material UI implementation uses the official standalone material_ui package 
 
 The developer-only showcase exercises the same components. Tests cover shared controls, navigation constraints, the showcase at four window sizes and API/configuration contracts. No fake catalog data in production.
 
-Original full-resolution brand and native icon/splash files are supplied separately in Donghua4All_Brand_Kit.zip; import with scripts/import-branding.ps1 -ZipPath <path> -GenerateNative. Compact logo and emblem and matching SVGs are committed. Actual device playback and release signing are outside Phase 2.
+Native Android legacy/adaptive/themed launcher icons, notification mark and splash resources, plus iOS launcher and splash previews, are committed. The artwork is derived from the supplied kit at reduced resolution and color depth for testing; the original full-resolution masters remain in Donghua4All_Brand_Kit.zip and should be imported before release. Native generation is not needed for normal debug builds. Actual device playback and release signing are outside Phase 2.
 
 Use CI to confirm analyzer, tests and Android debug builds. Do not claim passing checks until their results have been inspected.
+
+Motion: reusable press scaling and a shared skeleton pulse respect reduced motion; skeleton groups use one ticker. CI compares a committed visual baseline for shared controls, runs layout tests at 320×640, 390×844, 840×1000 and 844×390, and checks semantics/tap targets at double text scale. The golden baseline is canonical for Linux CI.

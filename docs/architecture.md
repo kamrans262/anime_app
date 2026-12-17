@@ -14,6 +14,6 @@ Folder ownership:
 
 Phase 1 implements configuration validation, ProviderScope, shared Dio provider, verified status contract and temporary diagnostic screen. Real screens, final theme, routing, repositories, caching and secure storage arrive in their designated phases. Only Riverpod and Dio are added now; avoid resolving unused plugins before they are needed.
 
-Brand assets: the Phase 2 commit includes compact actual logo/emblem PNGs and original UI icons. Import the full kit using scripts/import-branding.ps1 -ZipPath <path> -GenerateNative; full-resolution and native generation remain a local task. Do not mix variants.
+Brand assets: compact launcher, splash and UI artwork derived from the approved kit are committed, including native Android/iOS preview resources. Full-resolution masters are imported for release via scripts/import-branding.ps1. Outfit and Inter are bundled with OFL licenses.
 
-Live production connectivity, package resolution, Android/iOS builds and actual device playback remain unverified until checks run.
+Check the current GitHub Actions run for dependency, analyzer, widget, golden and build results. Device behavior and production API playback require separate verification.

@@ -16,7 +16,7 @@ Project: anime_app (Android/iOS), existing Laravel backend kamrans262/anime-web,
 
 ## Phases
 1. Audit and foundation (committed; local verification pending).
-2. Design tokens, reusable UI, responsive system, developer-only showcase (current; see docs/design-system.md).
+2. Design tokens, reusable UI, responsive system, developer-only showcase (implemented; confirm current CI results; see docs/design-system.md).
 3. API contracts, repositories, cache, auth and state.
 4. Startup, adaptive shell and GoRouter.
 5. Home, Explore/Search, Schedule.
@@ -27,3 +27,5 @@ Project: anime_app (Android/iOS), existing Laravel backend kamrans262/anime-web,
 Definition of done: consistent UI, shared components, clear state ownership, verified API, robust states, responsive and accessible layout, disposed resources and relevant passing tests. Report changes, checks actually run, limitations and remaining tasks after each phase.
 
 Use official standalone material_ui for Flutter 3.50+. Keep CI green before claiming completion; do not suppress migration findings.
+
+Native debug branding is committed; original full-resolution masters must replace the compact preview art before store submission. Keep generated launcher and splash assets synchronized. Golden tests use the committed Linux baseline; never auto-update it in normal CI.

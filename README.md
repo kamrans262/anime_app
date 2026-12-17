@@ -2,36 +2,32 @@
 
 Flutter mobile frontend for the existing Donghua4All Laravel service.
 
-Phase 1 foundation: environment configuration, initial Riverpod dependency injection, Dio health check, basic brand palette and platform display name. The diagnostic screen verifies the real public status endpoint; it is not the final UI.
-
 ## Windows development
 
-From PowerShell:
-
 ```powershell
-cd C:\laravel-projects\anime_app; git pull --ff-only origin main; flutter pub get; dart format lib test; flutter analyze; flutter test; flutter run
+cd C:\laravel-projects\anime_app; git pull --ff-only origin main; flutter pub get; flutter run
 ```
 
-Existing Dart SDK constraint: ^3.13.3. Resolve dependencies on a matching Flutter SDK. Commit the resulting pubspec.lock after successful resolution; it is not regenerated in this remote edit.
+Flutter 3.50.3 and Dart ^3.13.3 are the CI toolchain. Use the committed dependency lockfile. The temporary foundation screen verifies the real public API status endpoint. Open **Open design system** in a debug build to preview the shared UI. Discovery, streaming, routing and personal features follow in later phases.
 
-Production uses the default API URL. For another HTTPS environment use:
+CI checks formatting, dependency resolution, analyzer, all unit/widget/visual tests, and Android debug compilation. The Android APK is published as a workflow artifact. The visual baseline uses the pinned Linux CI renderer; exact pixels can differ on other host operating systems.
+
+## Branding
+
+The repo has working compact branded launcher/splash artwork and UI icons for development, based on the supplied kit. Outfit and Inter are bundled with their licenses. The compact raster sources are reduced-resolution previews, not release-quality masters. Before store distribution, use the original Donghua4All_Brand_Kit.zip to install the full resolution originals:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-branding.ps1 -ZipPath "$HOME\Downloads\Donghua4All_Brand_Kit.zip" -GenerateNative
+```
+
+No branding import is required to run the debug app. Review generated files before committing. Use the same approved kit for website and app.
+
+## Environment
+
+Production uses the default HTTPS API. To target a staging server:
 
 ```powershell
 flutter run --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://your-staging-host/api/v1
 ```
 
-Development HTTP configuration is allowed by AppConfig but may require explicit debug-only platform network settings; do not weaken release transport security.
-
-Run the local audit:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\phase1-audit.ps1
-```
-
-Compact branding images and original UI icons are committed. Import the supplied ZIP for full-resolution images and native launcher/splash generation. See docs/architecture.md, docs/backend-contract.md and AGENTS.md.
-
-Android and iOS are target platforms; desktop/web starter files are retained, not declared supported releases. No Laravel changes.
-
-## Phase 2 design system
-
-Open **Open design system** on the debug diagnostic screen to preview components. See `docs/design-system.md`. Use the supplied branding ZIP with `scripts/import-branding.ps1 -ZipPath <path>` to install full artwork. Run `flutter pub get` and then `dart format lib test`, `flutter analyze`, `flutter test`.
+See AGENTS.md, docs/architecture.md, docs/design-system.md and docs/backend-contract.md. Android and iOS are the target platforms; desktop/web starter files are retained, not supported release targets. No Laravel changes in the design-system phase.
