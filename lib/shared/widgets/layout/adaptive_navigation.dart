@@ -49,13 +49,17 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
               ],
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: KeyedSubtree(key: _contentKey, child: widget.child)),
+            Expanded(
+              child: KeyedSubtree(key: _contentKey, child: widget.child),
+            ),
           ],
         );
       }
       return Column(
         children: [
-          Expanded(child: KeyedSubtree(key: _contentKey, child: widget.child)),
+          Expanded(
+            child: KeyedSubtree(key: _contentKey, child: widget.child),
+          ),
           NavigationBar(
             selectedIndex: widget.selectedIndex,
             onDestinationSelected: widget.onSelected,

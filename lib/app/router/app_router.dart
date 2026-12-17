@@ -109,7 +109,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.signIn,
         builder: (_, state) => SignInScreen(
-          returnTo: AppRoutes.safeDestination(state.uri.queryParameters['next']),
+          returnTo: AppRoutes.safeDestination(
+            state.uri.queryParameters['next'],
+          ),
         ),
       ),
       GoRoute(

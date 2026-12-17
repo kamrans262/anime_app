@@ -2,7 +2,7 @@ import 'package:anime_app/app/app.dart';
 import 'package:anime_app/features/auth/presentation/sign_in_screen.dart';
 import 'package:anime_app/features/notifications/application/notification_providers.dart';
 import 'package:anime_app/features/notifications/domain/notification_models.dart';
-import 'package:anime_app/core/network/json_contract.dart';
+import 'package:anime_app/core/network/json_contract.dart' as api;
 import 'package:anime_app/app/router/app_router.dart';
 import 'package:anime_app/app/router/app_routes.dart';
 import 'package:anime_app/core/cache/cached_query.dart';
@@ -19,8 +19,23 @@ class GuestAuth extends AuthController {
   Future<MemberSession?> build() async => null;
 
   @override
-  Future<void> login({required String email, required String password, String deviceName = 'Donghua4All mobile'}) async {
-    state = AsyncData(MemberSession(token: 'a' * 64, expiresAt: DateTime.utc(2099), member: Member(id: 1, name: 'Fixture', email: email, emailVerified: true)));
+  Future<void> login({
+    required String email,
+    required String password,
+    String deviceName = 'Donghua4All mobile',
+  }) async {
+    state = AsyncData(
+      MemberSession(
+        token: 'a' * 64,
+        expiresAt: DateTime.utc(2099),
+        member: Member(
+          id: 1,
+          name: 'Fixture',
+          email: email,
+          emailVerified: true,
+        ),
+      ),
+    );
   }
 }
 
@@ -41,7 +56,19 @@ void main() {
             ),
           ),
           cachedHomeProvider.overrideWith((ref) async => null),
-          inboxProvider.overrideWith((ref) => const AsyncData(NotificationInbox(Page<MemberNotification>(items: [], current: 1, last: 1, total: 0), 0))),
+          inboxProvider.overrideWith(
+            (ref) => const AsyncData(
+              NotificationInbox(
+                api.Page<MemberNotification>(
+                  items: [],
+                  current: 1,
+                  last: 1,
+                  total: 0,
+                ),
+                0,
+              ),
+            ),
+          ),
           notificationActionsProvider.overrideWith((ref) => null),
           scheduleProvider.overrideWith(
             (ref) async => const CachedValue<List<Season>>(
@@ -73,7 +100,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Email'), findsOneWidget);
       expect(find.text('Continue as guest'), findsOneWidget);
-      expect(tester.widget<SignInScreen>(find.byType(SignInScreen)).returnTo, AppRoutes.notifications);
+      expect(
+        tester.widget<SignInScreen>(find.byType(SignInScreen)).returnTo,
+        AppRoutes.notifications,
+      );
       await tester.tap(find.text('Continue as guest'));
       await tester.pumpAndSettle();
       expect(find.text('Latest episodes'), findsOneWidget);

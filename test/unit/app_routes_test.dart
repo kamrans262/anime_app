@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('custom scheme accepts only app routes without credentials', () {
-    expect(AppRoutes.platformDestination(Uri.parse('donghua4all://app/anime/42')), '/anime/42');
+    expect(
+      AppRoutes.platformDestination(Uri.parse('donghua4all://app/anime/42')),
+      '/anime/42',
+    );
     for (final uri in [
       'https://app/anime/42',
       'donghua4all://other/anime/42',
