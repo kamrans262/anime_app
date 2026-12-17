@@ -40,7 +40,10 @@ class AnimeRouteScreen extends ConsumerWidget {
             value: ref.watch(seasonsProvider(id)),
             onRetry: () => ref.invalidate(seasonsProvider(id)),
             builder: (seasons) => seasons.value.isEmpty
-                ? const AppStateView(state: AppViewState.empty, title: 'No seasons published')
+                ? const AppStateView(
+                    state: AppViewState.empty,
+                    title: 'No seasons published',
+                  )
                 : SeasonEpisodes(key: ValueKey(id), seasons: seasons.value),
           ),
         ],
@@ -62,58 +65,118 @@ class _AnimeOverviewState extends ConsumerState<_AnimeOverview> {
   @override
   Widget build(BuildContext context) {
     final anime = widget.anime;
-    final seasons = ref.watch(seasonsProvider(anime.id)).asData?.value.value ?? const <Season>[];
+    final seasons =
+        ref.watch(seasonsProvider(anime.id)).asData?.value.value ??
+        const <Season>[];
     final banners = seasons.where((s) => s.bannerUrl?.isNotEmpty == true);
     final banner = banners.firstOrNull?.bannerUrl;
     final watch = seasons.where((s) => s.latestEpisodeId != null).firstOrNull;
     final rating = anime.rating;
-    final info = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(anime.title, style: Theme.of(context).textTheme.headlineMedium),
-      if (anime.originalTitle?.isNotEmpty == true && anime.originalTitle != anime.title)
-        Text(anime.originalTitle!, style: Theme.of(context).textTheme.bodyMedium),
-      const SizedBox(height: AppSpacing.sm),
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        AppBadge(anime.status, accent: true),
-        if (anime.type != null) AppBadge(anime.type!),
-        if (anime.year != null) AppBadge('${anime.year}'),
-      ]),
-      if (rating != null && rating.average != null) ...[
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(anime.title, style: Theme.of(context).textTheme.headlineMedium),
+        if (anime.originalTitle?.isNotEmpty == true &&
+            anime.originalTitle != anime.title)
+          Text(
+            anime.originalTitle!,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         const SizedBox(height: AppSpacing.sm),
-        Row(children: [
-          const Icon(Icons.star_rounded, color: AppColors.gold),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(child: Text('${rating.average!.toStringAsFixed(1)} / ${rating.scale} · ${rating.count} ratings')),
-        ]),
-      ],
-      if (anime.studio != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        Text('Studio: ${anime.studio!.name}'),
-      ],
-      const SizedBox(height: AppSpacing.md),
-      if (watch != null)
-        AppButton(label: 'Latest episode', fullWidth: true, icon: const Icon(Icons.play_arrow_rounded), onPressed: () => context.push(AppRoutes.episode(watch.latestEpisodeId!))),
-    ]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (banner != null) ...[
-        AppImage(url: banner, aspectRatio: AppSizes.videoRatio),
-        const SizedBox(height: AppSpacing.lg),
-      ],
-      LayoutBuilder(builder: (context, constraints) {
-        final poster = SizedBox(width: constraints.maxWidth >= 600 ? 180 : 120, child: AppImage(url: anime.posterUrl, semanticLabel: anime.title));
-        if (constraints.maxWidth < 400 || MediaQuery.textScalerOf(context).scale(1) > 1.4) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [poster, const SizedBox(height: AppSpacing.md), info]);
-        }
-        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [poster, const SizedBox(width: AppSpacing.lg), Expanded(child: info)]);
-      }),
-      if (anime.genres.isNotEmpty) ...[
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            AppBadge(anime.status, accent: true),
+            if (anime.type != null) AppBadge(anime.type!),
+            if (anime.year != null) AppBadge('${anime.year}'),
+          ],
+        ),
+        if (rating != null && rating.average != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              const Icon(Icons.star_rounded, color: AppColors.gold),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  '${rating.average!.toStringAsFixed(1)} / ${rating.scale} · ${rating.count} ratings',
+                ),
+              ),
+            ],
+          ),
+        ],
+        if (anime.studio != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text('Studio: ${anime.studio!.name}'),
+        ],
         const SizedBox(height: AppSpacing.md),
-        Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [for (final genre in anime.genres) AppBadge(genre.name)]),
+        if (watch != null)
+          AppButton(
+            label: 'Latest episode',
+            fullWidth: true,
+            icon: const Icon(Icons.play_arrow_rounded),
+            onPressed: () =>
+                context.push(AppRoutes.episode(watch.latestEpisodeId!)),
+          ),
       ],
-      if (anime.description?.trim().isNotEmpty == true) ...[
-        const SectionHeader(title: 'Synopsis'),
-        Text(anime.description!, maxLines: _expanded ? null : 5, overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis),
-        AppButton(label: _expanded ? 'Show less' : 'Read more', variant: AppButtonVariant.text, onPressed: () => setState(() => _expanded = !_expanded)),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (banner != null) ...[
+          AppImage(url: banner, aspectRatio: AppSizes.videoRatio),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final poster = SizedBox(
+              width: constraints.maxWidth >= 600 ? 180 : 120,
+              child: AppImage(url: anime.posterUrl, semanticLabel: anime.title),
+            );
+            if (constraints.maxWidth < 400 ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.4) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  poster,
+                  const SizedBox(height: AppSpacing.md),
+                  info,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                poster,
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(child: info),
+              ],
+            );
+          },
+        ),
+        if (anime.genres.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [for (final genre in anime.genres) AppBadge(genre.name)],
+          ),
+        ],
+        if (anime.description?.trim().isNotEmpty == true) ...[
+          const SectionHeader(title: 'Synopsis'),
+          Text(
+            anime.description!,
+            maxLines: _expanded ? null : 5,
+            overflow: _expanded ? TextOverflow.visible : TextOverflow.ellipsis,
+          ),
+          AppButton(
+            label: _expanded ? 'Show less' : 'Read more',
+            variant: AppButtonVariant.text,
+            onPressed: () => setState(() => _expanded = !_expanded),
+          ),
+        ],
       ],
-    ]);
+    );
   }
 }

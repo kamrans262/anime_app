@@ -11,10 +11,14 @@ final class EpisodeNeighbors {
 
 /// The API orders each season newest first. Binary search page ranges, not
 /// every episode, and read boundary pages only when necessary.
-Future<EpisodeNeighbors> locateNeighbors(Episode target, Future<Page<Episode>> Function(int page) fetch) async {
+Future<EpisodeNeighbors> locateNeighbors(
+  Episode target,
+  Future<Page<Episode>> Function(int page) fetch,
+) async {
   final first = await fetch(1);
   final pages = <int, Page<Episode>>{1: first};
-  Future<Page<Episode>> read(int index) async => pages[index] ??= await fetch(index);
+  Future<Page<Episode>> read(int index) async =>
+      pages[index] ??= await fetch(index);
   var low = 1;
   var high = first.last;
   for (var attempt = 0; low <= high && attempt < 24; attempt++) {
@@ -24,8 +28,16 @@ Future<EpisodeNeighbors> locateNeighbors(Episode target, Future<Page<Episode>> F
     if (items.isEmpty) break;
     final index = items.indexWhere((e) => e.id == target.id);
     if (index >= 0) {
-      final next = index > 0 ? items[index - 1] : pageNumber > 1 ? (await read(pageNumber - 1)).items.lastOrNull : null;
-      final previous = index + 1 < items.length ? items[index + 1] : pageNumber < page.last ? (await read(pageNumber + 1)).items.firstOrNull : null;
+      final next = index > 0
+          ? items[index - 1]
+          : pageNumber > 1
+          ? (await read(pageNumber - 1)).items.lastOrNull
+          : null;
+      final previous = index + 1 < items.length
+          ? items[index + 1]
+          : pageNumber < page.last
+          ? (await read(pageNumber + 1)).items.firstOrNull
+          : null;
       return EpisodeNeighbors(previous: previous, next: next);
     }
     if (target.number > items.first.number) {
@@ -39,11 +51,12 @@ Future<EpisodeNeighbors> locateNeighbors(Episode target, Future<Page<Episode>> F
   return const EpisodeNeighbors();
 }
 
-final episodeNeighborsProvider = FutureProvider.autoDispose.family<EpisodeNeighbors, int>((ref, id) async {
-  final episode = (await ref.watch(episodeProvider(id).future)).value;
-  final repository = await ref.watch(catalogRepositoryProvider.future);
-  return locateNeighbors(episode, (page) async {
-    if (!ref.mounted) throw StateError('Episode navigation disposed');
-    return (await repository.episodes(episode.seasonId, page: page)).value;
-  });
-}, retry: (_, error) => null);
+final episodeNeighborsProvider = FutureProvider.autoDispose
+    .family<EpisodeNeighbors, int>((ref, id) async {
+      final episode = (await ref.watch(episodeProvider(id).future)).value;
+      final repository = await ref.watch(catalogRepositoryProvider.future);
+      return locateNeighbors(episode, (page) async {
+        if (!ref.mounted) throw StateError('Episode navigation disposed');
+        return (await repository.episodes(episode.seasonId, page: page)).value;
+      });
+    }, retry: (_, error) => null);

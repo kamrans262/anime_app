@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -19,7 +20,8 @@ class OfficialPlayer extends StatefulWidget {
   State<OfficialPlayer> createState() => _OfficialPlayerState();
 }
 
-class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObserver {
+class _OfficialPlayerState extends State<OfficialPlayer>
+    with WidgetsBindingObserver {
   WebViewController? _controller;
   bool _loading = true;
   bool _failed = false;
@@ -28,13 +30,30 @@ class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObse
   VoidCallback? _hideNative;
   bool _suspended = false;
 
-  bool get _supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  bool get _supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (_supported) unawaited(_load());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Prevent playback behind a pushed page. Native fullscreen owns the
+    // active view and is the only exception.
+    if (ModalRoute.isCurrentOf(context) == false &&
+        _fullscreenRoute == null &&
+        _controller != null) {
+      _generation++;
+      _controller = null;
+      _suspended = true;
+    }
   }
 
   @override
@@ -48,11 +67,15 @@ class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObse
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
       _closeFullscreen();
       _generation++;
       if (mounted) {
-        setState(() { _controller = null; _suspended = true; });
+        setState(() {
+          _controller = null;
+          _suspended = true;
+        });
       }
     }
   }
@@ -61,41 +84,83 @@ class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObse
     final generation = ++_generation;
     final source = widget.source;
     if (mounted) {
-      setState(() { _loading = true; _failed = false; _suspended = false; _controller = null; });
+      setState(() {
+        _loading = true;
+        _failed = false;
+        _suspended = false;
+        _controller = null;
+      });
     }
     try {
-      final PlatformWebViewControllerCreationParams params = WebViewPlatform.instance is WebKitWebViewPlatform
-          ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true)
+      final PlatformWebViewControllerCreationParams params =
+          WebViewPlatform.instance is WebKitWebViewPlatform
+          ? WebKitWebViewControllerCreationParams(
+              allowsInlineMediaPlayback: true,
+            )
           : const PlatformWebViewControllerCreationParams();
-      final controller = WebViewController.fromPlatformCreationParams(params, onPermissionRequest: (request) => request.deny());
+      final controller = WebViewController.fromPlatformCreationParams(
+        params,
+        onPermissionRequest: (request) => request.deny(),
+      );
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setBackgroundColor(Colors.black);
-      await controller.setNavigationDelegate(NavigationDelegate(
-        onNavigationRequest: (request) => PlayerPolicy.allows(source, request.url, mainFrame: request.isMainFrame) ? NavigationDecision.navigate : NavigationDecision.prevent,
-        onPageFinished: (_) {
-          if (mounted && generation == _generation) setState(() => _loading = false);
-        },
-        onWebResourceError: (error) {
-          if (mounted && generation == _generation && error.isForMainFrame == true) {
-            setState(() { _failed = true; _loading = false; });
-          }
-        },
-      ));
+      await controller.setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) =>
+              PlayerPolicy.allows(
+                source,
+                request.url,
+                mainFrame: request.isMainFrame,
+              )
+              ? NavigationDecision.navigate
+              : NavigationDecision.prevent,
+          onPageFinished: (_) {
+            if (mounted && generation == _generation) {
+              setState(() => _loading = false);
+            }
+          },
+          onWebResourceError: (error) {
+            if (mounted &&
+                generation == _generation &&
+                error.isForMainFrame == true) {
+              setState(() {
+                _failed = true;
+                _loading = false;
+              });
+            }
+          },
+        ),
+      );
       final platform = controller.platform;
       if (platform is AndroidWebViewController) {
         await platform.setMediaPlaybackRequiresUserGesture(true);
         await platform.setCustomWidgetCallbacks(
-          onShowCustomWidget: (view, hide) => _showFullscreen(view, hide, generation),
-          onHideCustomWidget: () => _closeFullscreen(notifyNative: false),
+          onShowCustomWidget: (view, hide) =>
+              _showFullscreen(view, hide, generation),
+          onHideCustomWidget: () {
+            if (generation == _generation) {
+              _closeFullscreen(notifyNative: false);
+            }
+          },
         );
       }
       if (!mounted || generation != _generation) return;
       setState(() => _controller = controller);
-      final appId = defaultTargetPlatform == TargetPlatform.android ? 'com.anime.anime_app' : 'com.anime.animeapp';
-      await controller.loadRequest(source.embed, headers: {if (source.provider == 'youtube') 'Referer': 'https://$appId'});
+      final appId = defaultTargetPlatform == TargetPlatform.android
+          ? 'com.anime.anime_app'
+          : 'com.anime.animeapp';
+      await controller.loadRequest(
+        source.embed,
+        headers: {
+          if (source.provider == 'youtube') 'Referer': 'https://$appId',
+        },
+      );
     } catch (_) {
       if (mounted && generation == _generation) {
-        setState(() { _failed = true; _loading = false; });
+        setState(() {
+          _failed = true;
+          _loading = false;
+        });
       }
     }
   }
@@ -110,17 +175,27 @@ class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObse
       fullscreenDialog: true,
       builder: (context) => Scaffold(
         backgroundColor: Colors.black,
-        body: SafeArea(child: Stack(fit: StackFit.expand, children: [
-          view,
-          Positioned(top: 0, right: 0, child: IconButton(tooltip: 'Exit fullscreen', icon: const Icon(Icons.fullscreen_exit, color: Colors.white), onPressed: _closeFullscreen)),
-        ])),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: Colors.black,
+          actions: [
+            IconButton(
+              tooltip: 'Exit fullscreen',
+              icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+              onPressed: _closeFullscreen,
+            ),
+          ],
+        ),
+        body: SafeArea(child: view),
       ),
     );
     _fullscreenRoute = route;
     _hideNative = hide;
-    unawaited(navigator.push(route).whenComplete(() {
-      if (_fullscreenRoute == route) _closeFullscreen();
-    }));
+    unawaited(
+      navigator.push(route).whenComplete(() {
+        if (_fullscreenRoute == route) _closeFullscreen();
+      }),
+    );
   }
 
   void _closeFullscreen({bool notifyNative = true}) {
@@ -153,15 +228,34 @@ class _OfficialPlayerState extends State<OfficialPlayer> with WidgetsBindingObse
         aspectRatio: AppSizes.videoRatio,
         child: ColoredBox(
           color: Colors.black,
-          child: !_supported ? const Center(child: Text('Embedded playback is available on Android and iOS.'))
-              : _suspended || _failed ? Center(child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: AppButton(label: _suspended ? 'Resume player' : 'Retry player', onPressed: _load),
-                ))
-              : Stack(fit: StackFit.expand, children: [
-                  if (controller != null) WebViewWidget(controller: controller),
-                  if (_loading) const Align(alignment: Alignment.topCenter, child: LinearProgressIndicator()),
-                ]),
+          child: !_supported
+              ? const Center(
+                  child: Text(
+                    'Embedded playback is available on Android and iOS.',
+                  ),
+                )
+              : _suspended || _failed
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: AppButton(
+                      label: _suspended ? 'Resume player' : 'Retry player',
+                      onPressed: _load,
+                    ),
+                  ),
+                )
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (controller != null)
+                      WebViewWidget(controller: controller),
+                    if (_loading)
+                      const Align(
+                        alignment: Alignment.topCenter,
+                        child: LinearProgressIndicator(),
+                      ),
+                  ],
+                ),
         ),
       ),
     );

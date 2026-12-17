@@ -27,7 +27,8 @@ class EpisodeRouteScreen extends ConsumerWidget {
     body: AsyncContent(
       value: ref.watch(episodeProvider(id)),
       onRetry: () => ref.invalidate(episodeProvider(id)),
-      builder: (result) => _EpisodeContent(key: ValueKey(id), episode: result.value),
+      builder: (result) =>
+          _EpisodeContent(key: ValueKey(id), episode: result.value),
     ),
   );
 }
@@ -39,34 +40,69 @@ class _EpisodeContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sourceProvider = sourcesProvider(episode.id);
     final neighbors = ref.watch(episodeNeighborsProvider(episode.id));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      AsyncContent(
-        value: ref.watch(sourceProvider),
-        onRetry: () => ref.invalidate(sourceProvider),
-        builder: (sources) => sources.isEmpty
-            ? const AppStateView(state: AppViewState.empty, title: 'No playback source available', message: 'Only approved video sources are shown.')
-            : _SourceSelection(sources: sources),
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      Text(episode.title, style: Theme.of(context).textTheme.headlineSmall),
-      Text('Season ${episode.seasonNumber} · Episode ${episode.number}'),
-      if (episode.description?.trim().isNotEmpty == true) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AsyncContent(
+          value: ref.watch(sourceProvider),
+          onRetry: () => ref.invalidate(sourceProvider),
+          builder: (sources) => sources.isEmpty
+              ? const AppStateView(
+                  state: AppViewState.empty,
+                  title: 'No playback source available',
+                  message: 'Only approved video sources are shown.',
+                )
+              : _SourceSelection(sources: sources),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(episode.title, style: Theme.of(context).textTheme.headlineSmall),
+        Text('Season ${episode.seasonNumber} · Episode ${episode.number}'),
+        if (episode.description?.trim().isNotEmpty == true) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(episode.description!),
+        ],
         const SizedBox(height: AppSpacing.md),
-        Text(episode.description!),
+        neighbors.when(
+          data: (value) => Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              AppButton(
+                label: 'Previous episode',
+                variant: AppButtonVariant.outlined,
+                onPressed: value.previous == null
+                    ? null
+                    : () => context.pushReplacement(
+                        AppRoutes.episode(value.previous!.id),
+                      ),
+              ),
+              AppButton(
+                label: 'Next episode',
+                onPressed: value.next == null
+                    ? null
+                    : () => context.pushReplacement(
+                        AppRoutes.episode(value.next!.id),
+                      ),
+              ),
+            ],
+          ),
+          loading: () => const LinearProgressIndicator(),
+          error: (_, _) => TextButton(
+            onPressed: () =>
+                ref.invalidate(episodeNeighborsProvider(episode.id)),
+            child: const Text('Retry episode navigation'),
+          ),
+        ),
+        AppButton(
+          label: 'All episodes',
+          variant: AppButtonVariant.text,
+          onPressed: () =>
+              context.pushReplacement(AppRoutes.anime(episode.animeId)),
+        ),
+        const SectionHeader(title: 'Watch progress'),
+        WatchProgress(episodeId: episode.id),
       ],
-      const SizedBox(height: AppSpacing.md),
-      neighbors.when(
-        data: (value) => Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-          AppButton(label: 'Previous episode', variant: AppButtonVariant.outlined, onPressed: value.previous == null ? null : () => context.pushReplacement(AppRoutes.episode(value.previous!.id))),
-          AppButton(label: 'Next episode', onPressed: value.next == null ? null : () => context.pushReplacement(AppRoutes.episode(value.next!.id))),
-        ]),
-        loading: () => const LinearProgressIndicator(),
-        error: (_, _) => TextButton(onPressed: () => ref.invalidate(episodeNeighborsProvider(episode.id)), child: const Text('Retry episode navigation')),
-      ),
-      AppButton(label: 'All episodes', variant: AppButtonVariant.text, onPressed: () => context.pushReplacement(AppRoutes.anime(episode.animeId))),
-      const SectionHeader(title: 'Watch progress'),
-      WatchProgress(episodeId: episode.id),
-    ]);
+    );
   }
 }
 
@@ -82,16 +118,30 @@ class _SourceSelectionState extends State<_SourceSelection> {
   @override
   Widget build(BuildContext context) {
     final sources = widget.sources;
-    final source = sources.where((s) => s.id == _selected).firstOrNull ?? sources.first;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      OfficialPlayer(key: ValueKey(source.embed), source: source),
-      const SectionHeader(title: 'Video servers'),
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        for (final item in sources)
-          AppFilterChip(label: PlayerPolicy.label(item), selected: source.id == item.id, onSelected: (_) => setState(() => _selected = item.id)),
-      ]),
-      const SizedBox(height: AppSpacing.sm),
-      Text('Playing via ${PlayerPolicy.providerLabel(source)}. Video quality, captions and fullscreen depend on the provider.'),
-    ]);
+    final source =
+        sources.where((s) => s.id == _selected).firstOrNull ?? sources.first;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OfficialPlayer(key: ValueKey(source.embed), source: source),
+        const SectionHeader(title: 'Video servers'),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final item in sources)
+              AppFilterChip(
+                label: PlayerPolicy.label(item),
+                selected: source.id == item.id,
+                onSelected: (_) => setState(() => _selected = item.id),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Playing via ${PlayerPolicy.providerLabel(source)}. Video quality, captions and fullscreen depend on the provider.',
+        ),
+      ],
+    );
   }
 }

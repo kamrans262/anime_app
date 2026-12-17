@@ -27,35 +27,87 @@ class _SeasonEpisodesState extends ConsumerState<SeasonEpisodes> {
   @override
   Widget build(BuildContext context) {
     final seasons = widget.seasons;
-    if (seasons.isEmpty) return const AppStateView(state: AppViewState.empty, title: 'No seasons published');
-    final season = seasons.where((s) => s.id == _seasonId).firstOrNull ?? seasons.first;
+    if (seasons.isEmpty) {
+      return const AppStateView(
+        state: AppViewState.empty,
+        title: 'No seasons published',
+      );
+    }
+    final season =
+        seasons.where((s) => s.id == _seasonId).firstOrNull ?? seasons.first;
     final provider = episodePageProvider((season.id, _page));
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SectionHeader(title: 'Seasons'),
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        for (final item in seasons)
-          AppFilterChip(label: 'Season ${item.number}', selected: season.id == item.id, onSelected: (_) => setState(() { _seasonId = item.id; _page = 1; })),
-      ]),
-      const SizedBox(height: AppSpacing.md),
-      Text(season.title, style: Theme.of(context).textTheme.titleLarge),
-      if (season.description?.trim().isNotEmpty == true) Text(season.description!, maxLines: 3, overflow: TextOverflow.ellipsis),
-      const SectionHeader(title: 'Episodes'),
-      AsyncContent(
-        value: ref.watch(provider),
-        onRetry: () => ref.invalidate(provider),
-        builder: (result) => Column(children: [
-          if (result.stale) const SavedContentNotice(),
-          if (result.value.items.isEmpty) const AppStateView(state: AppViewState.empty, title: 'No published episodes'),
-          for (final episode in result.value.items)
-            EpisodeCard(title: episode.title, subtitle: 'Episode ${episode.number}', imageUrl: episode.thumbnailUrl, onTap: () => context.push(AppRoutes.episode(episode.id))),
-          if (result.value.last > 1)
-            Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: AppSpacing.sm, children: [
-              AppButton(label: 'Previous', variant: AppButtonVariant.outlined, onPressed: _page > 1 ? () => setState(() => _page--) : null),
-              Text('$_page / ${result.value.last}'),
-              AppButton(label: 'Next', onPressed: result.value.hasMore ? () => setState(() => _page++) : null),
-            ]),
-        ]),
-      ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionHeader(title: 'Seasons'),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final item in seasons)
+              AppFilterChip(
+                label: 'Season ${item.number}',
+                selected: season.id == item.id,
+                onSelected: (_) => setState(() {
+                  _seasonId = item.id;
+                  _page = 1;
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Text(season.title, style: Theme.of(context).textTheme.titleLarge),
+        if (season.description?.trim().isNotEmpty == true)
+          Text(
+            season.description!,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+        const SectionHeader(title: 'Episodes'),
+        AsyncContent(
+          value: ref.watch(provider),
+          onRetry: () => ref.invalidate(provider),
+          builder: (result) => Column(
+            children: [
+              if (result.stale) const SavedContentNotice(),
+              if (result.value.items.isEmpty)
+                const AppStateView(
+                  state: AppViewState.empty,
+                  title: 'No published episodes',
+                ),
+              for (final episode in result.value.items)
+                EpisodeCard(
+                  title: episode.title,
+                  subtitle: 'Episode ${episode.number}',
+                  imageUrl: episode.thumbnailUrl,
+                  onTap: () => context.push(AppRoutes.episode(episode.id)),
+                ),
+              if (result.value.last > 1)
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    AppButton(
+                      label: 'Previous',
+                      variant: AppButtonVariant.outlined,
+                      onPressed: _page > 1
+                          ? () => setState(() => _page--)
+                          : null,
+                    ),
+                    Text('$_page / ${result.value.last}'),
+                    AppButton(
+                      label: 'Next',
+                      onPressed: result.value.hasMore
+                          ? () => setState(() => _page++)
+                          : null,
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
