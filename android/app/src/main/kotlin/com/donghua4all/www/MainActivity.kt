@@ -1,4 +1,4 @@
-package com.anime.anime_app
+package com.donghua4all.www
 
 import io.flutter.embedding.android.FlutterActivity
 

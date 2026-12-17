@@ -1,11 +1,13 @@
 # Optional Firebase Cloud Messaging setup
 
-Android app package: com.anime.anime_app. iOS bundle: com.anime.animeApp.
+Android app package: com.donghua4all.www. iOS bundle: com.donghua4all.www.
+Firebase project: Anime App (`anime-app-75053`), project number `917028749078`. Registered Android Firebase app ID: `1:917028749078:android:03a1373535f16d415d5a37`.
+The application ID changed from the earlier development identifier; the operating system installs this as a separate app with separate local data.
 The app uses FCM registration tokens, matching the existing Laravel /api/v1/devices contract. Firebase Authentication is not needed; Laravel remains responsible for user accounts.
 
 ## Android (Windows)
 
-1. In Firebase Console > Project settings > Your apps, add Android app com.anime.anime_app. Download google-services.json.
+1. In Firebase Console > Anime App > Project settings > Your apps, select the existing Android app com.donghua4all.www. Download google-services.json. Do not register a duplicate app.
 2. Put the file at android/app/google-services.json. The Gradle Google Services plugin applies when the file exists. Do not duplicate plugin declarations or add another Firebase Authentication implementation.
 3. In PowerShell from the Flutter repository: flutter pub get; flutter run --dart-define=ENABLE_PUSH=true
 4. Sign in, open Profile > Notifications, enable Push preference, tap Enable / retry device notifications, and allow the OS permission.

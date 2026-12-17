@@ -146,9 +146,7 @@ class _OfficialPlayerState extends State<OfficialPlayer>
       }
       if (!mounted || generation != _generation) return;
       setState(() => _controller = controller);
-      final appId = defaultTargetPlatform == TargetPlatform.android
-          ? 'com.anime.anime_app'
-          : 'com.anime.animeapp';
+      const appId = 'com.donghua4all.www';
       await controller.loadRequest(
         source.embed,
         headers: {

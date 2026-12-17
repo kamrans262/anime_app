@@ -1,6 +1,6 @@
 # Architecture and Phase 1 audit
 
-The initial repo is the Flutter starter with SDK constraint ^3.13.3 and Android ID com.anime.anime_app. Preserve package IDs and platform directories. Android release signing is still the template debug configuration; configure real signing before distribution. iOS builds need macOS. The initial push has no approved branding or custom fonts in assets.
+The initial repo is the Flutter starter with SDK constraint ^3.13.3. The Android application ID and iOS bundle ID were aligned with the registered Firebase apps: com.donghua4all.www. Preserve these identifiers and platform directories. Android release signing is still the template debug configuration; configure real signing before distribution. iOS builds need macOS. The initial push has no approved branding or custom fonts in assets.
 
 Dependency direction: app -> feature presentation -> application/provider -> domain/repository contracts -> data implementation; dependencies on infrastructure enter through providers. Small features can omit redundant layers.
 
