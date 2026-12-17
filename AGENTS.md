@@ -29,3 +29,5 @@ Definition of done: consistent UI, shared components, clear state ownership, ver
 Use official standalone material_ui for Flutter 3.50+. Keep CI green before claiming completion; do not suppress migration findings.
 
 Native debug branding is committed; original full-resolution masters must replace the compact preview art before store submission. Keep generated launcher and splash assets synchronized. Golden tests use the committed Linux baseline; never auto-update it in normal CI.
+
+Phase 5: discovery screens implemented and Android CI green; see docs/discovery.md. Phase 6: real details and official embedded playback; see docs/playback.md. Do not fabricate provider playback events or bypass provider restrictions.
