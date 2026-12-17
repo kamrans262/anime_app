@@ -23,6 +23,8 @@ class EpisodeRouteScreen extends ConsumerWidget {
   final int id;
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppScaffold(
+    verticalPadding: AppSpacing.sm,
+    maxWidth: 900,
     header: AppBar(
       title: const Text('Now playing'),
       actions: [
@@ -174,7 +176,7 @@ class _RelatedAnime extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final width = (constraints.maxWidth - AppSpacing.md) / 2;
-              final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+              final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0).toDouble();
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

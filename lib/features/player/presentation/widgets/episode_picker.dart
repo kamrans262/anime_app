@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../core/network/json_contract.dart';
+import '../../../../core/network/json_contract.dart' as api;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../catalog/application/catalog_providers.dart';
@@ -107,7 +107,7 @@ class _NumberRail extends StatefulWidget {
     required this.initialIndex,
   });
   final int seasonId;
-  final Page<Episode> first;
+  final api.Page<Episode> first;
   final int? activeId;
   final int initialIndex;
 

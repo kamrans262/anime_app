@@ -1,5 +1,5 @@
 import 'package:anime_app/core/cache/cached_query.dart';
-import 'package:anime_app/core/network/json_contract.dart';
+import 'package:anime_app/core/network/json_contract.dart' as api;
 import 'package:anime_app/core/theme/app_theme.dart';
 import 'package:anime_app/features/auth/application/auth_controller.dart';
 import 'package:anime_app/features/catalog/application/catalog_providers.dart';
@@ -29,8 +29,8 @@ void main() {
         episodeProvider(1).overrideWith((ref) async => const CachedValue(episode, stale: false, fromCache: false)),
         animeDetailsProvider(1).overrideWith((ref) async => const CachedValue(Anime(id: 1, title: 'Fixture anime', slug: 'fixture', status: 'ongoing'), stale: false, fromCache: false)),
         seasonsProvider(1).overrideWith((ref) async => const CachedValue(<Season>[season, other], stale: false, fromCache: false)),
-        episodePageProvider((1, 1)).overrideWith((ref) async => const CachedValue(Page<Episode>(items: [next, episode], current: 1, last: 1, total: 2), stale: false, fromCache: false)),
-        episodePageProvider((2, 1)).overrideWith((ref) async => const CachedValue(Page<Episode>(items: [], current: 1, last: 1, total: 0), stale: false, fromCache: false)),
+        episodePageProvider((1, 1)).overrideWith((ref) async => const CachedValue(api.Page<Episode>(items: [next, episode], current: 1, last: 1, total: 2), stale: false, fromCache: false)),
+        episodePageProvider((2, 1)).overrideWith((ref) async => const CachedValue(api.Page<Episode>(items: [], current: 1, last: 1, total: 0), stale: false, fromCache: false)),
         episodeRailIndexProvider(1).overrideWith((ref) async => 0),
         sourcesProvider(1).overrideWith((ref) async => const <VideoSource>[]),
         relatedAnimeProvider(1).overrideWith((ref) async => const RelatedCatalog([
@@ -70,7 +70,7 @@ void main() {
     final index = await locateEpisodeIndex(e(5), (page) async {
       read.add(page);
       final start = 45 - (page - 1) * 20;
-      return Page<Episode>(
+      return api.Page<Episode>(
         items: [for (var n = start; n > 0 && n > start - 20; n--) e(n)],
         current: page, last: 3, total: 45,
       );

@@ -12,6 +12,7 @@ class AppScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.scrollable = true,
     this.maxWidth = AppSizes.contentMax,
+    this.verticalPadding = AppSpacing.xl,
   });
 
   final Widget body;
@@ -19,6 +20,7 @@ class AppScaffold extends StatelessWidget {
   final Widget? bottomNavigationBar;
   final bool scrollable;
   final double maxWidth;
+  final double verticalPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class AppScaffold extends StatelessWidget {
       body: SafeArea(
         child: scrollable
             ? SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                padding: EdgeInsets.symmetric(vertical: verticalPadding),
                 child: content,
               )
             : content,
