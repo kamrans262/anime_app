@@ -43,7 +43,7 @@ class SavedScreen extends ConsumerWidget {
                   itemCount: items.length,
                   itemBuilder: (_, index) =>
                       MotionEntrance(key: ValueKey(items[index].id), order: index, child: PlayableAnimeCard(anime: items[index])),
-                ),,
+                ),
           ),
         ),
       ],

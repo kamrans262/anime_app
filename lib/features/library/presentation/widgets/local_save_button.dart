@@ -58,7 +58,9 @@ class LocalSaveButton extends ConsumerWidget {
                 await ref.read(localSavedProvider.notifier).toggle(anime);
                 if (context.mounted) {
                   final updated = ref.read(localSavedProvider).asData?.value.any((item) => item.id == anime.id);
-                  if (updated != null && updated != selected) HapticFeedback.selectionClick();
+                  if (updated != null && updated != selected) {
+                    HapticFeedback.selectionClick();
+                  }
                 }
               } catch (_) {
                 if (context.mounted) {
