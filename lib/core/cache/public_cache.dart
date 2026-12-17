@@ -17,7 +17,8 @@ final class CacheEntry {
   const CacheEntry(this.value, this.savedAt);
   final Object? value;
   final DateTime savedAt;
-  bool fresh(Duration ttl, DateTime now) => !savedAt.isAfter(now) && now.difference(savedAt) < ttl;
+  bool fresh(Duration ttl, DateTime now) =>
+      !savedAt.isAfter(now) && now.difference(savedAt) < ttl;
 }
 
 final class MemoryPublicCache implements PublicCache {
@@ -25,9 +26,14 @@ final class MemoryPublicCache implements PublicCache {
   @override
   Future<CacheEntry?> read(String key) async => _entries[key];
   @override
-  Future<void> write(String key, CacheEntry entry) async { _entries[key] = entry; }
+  Future<void> write(String key, CacheEntry entry) async {
+    _entries[key] = entry;
+  }
+
   @override
-  Future<void> remove(String key) async { _entries.remove(key); }
+  Future<void> remove(String key) async {
+    _entries.remove(key);
+  }
 }
 
 final class HivePublicCache implements PublicCache {
@@ -43,7 +49,10 @@ final class HivePublicCache implements PublicCache {
     if (stored == null) return null;
     try {
       final data = object(jsonDecode(stored));
-      final entry = CacheEntry(data['value'], DateTime.parse(string(data['saved_at'])));
+      final entry = CacheEntry(
+        data['value'],
+        DateTime.parse(string(data['saved_at'])),
+      );
       if (DateTime.now().difference(entry.savedAt) > const Duration(days: 7)) {
         await remove(key);
         return null;
@@ -57,7 +66,10 @@ final class HivePublicCache implements PublicCache {
 
   @override
   Future<void> write(String key, CacheEntry entry) async {
-    final encoded = jsonEncode({'saved_at': entry.savedAt.toIso8601String(), 'value': entry.value});
+    final encoded = jsonEncode({
+      'saved_at': entry.savedAt.toIso8601String(),
+      'value': entry.value,
+    });
     if (encoded.length > maxEntryChars) return;
     await _box.put('$_prefix$key', encoded);
     while (_box.length > maxEntries) {
@@ -74,7 +86,9 @@ final publicCacheProvider = FutureProvider<PublicCache>((ref) async {
   try {
     final dir = await getApplicationSupportDirectory();
     final box = await Hive.openBox<String>('donghua_public_v1', path: dir.path);
-    ref.onDispose(() { box.close(); });
+    ref.onDispose(() {
+      box.close();
+    });
     return HivePublicCache(box, '${config.apiBaseUrl}|');
   } catch (_) {
     // Storage failure must not prevent public browsing.

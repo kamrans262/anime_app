@@ -1,7 +1,9 @@
 typedef Json = Map<String, dynamic>;
 
 Json object(Object? value) {
-  if (value is! Map<String, dynamic>) throw const FormatException('Expected JSON object.');
+  if (value is! Map<String, dynamic>) {
+    throw const FormatException('Expected JSON object.');
+  }
   return value;
 }
 
@@ -44,10 +46,16 @@ bool boolean(Object? value) {
 
 String? optionalString(Object? value) => value == null ? null : string(value);
 int? optionalInt(Object? value) => value == null ? null : integer(value);
-DateTime? optionalDate(Object? value) => value == null ? null : DateTime.parse(string(value));
+DateTime? optionalDate(Object? value) =>
+    value == null ? null : DateTime.parse(string(value));
 
 final class Page<T> {
-  const Page({required this.items, required this.current, required this.last, required this.total});
+  const Page({
+    required this.items,
+    required this.current,
+    required this.last,
+    required this.total,
+  });
   final List<T> items;
   final int current;
   final int last;
@@ -56,6 +64,11 @@ final class Page<T> {
 
   factory Page.fromJson(Object? value, T Function(Json) parse) {
     final j = object(value);
-    return Page(items: listOf(j['data'], parse), current: integer(j['current_page']), last: integer(j['last_page']), total: integer(j['total']));
+    return Page(
+      items: listOf(j['data'], parse),
+      current: integer(j['current_page']),
+      last: integer(j['last_page']),
+      total: integer(j['total']),
+    );
   }
 }

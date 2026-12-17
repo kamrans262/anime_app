@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/config/config_providers.dart';
 import '../../../core/network/json_contract.dart';
 import '../domain/member.dart';
@@ -24,7 +26,8 @@ final class SecureSessionStorage implements SessionStorage {
       final j = object(jsonDecode(raw));
       final token = string(j['token']);
       final expires = DateTime.parse(string(j['expires_at']));
-      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(token) || !expires.isAfter(DateTime.now())) {
+      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(token) ||
+          !expires.isAfter(DateTime.now())) {
         await clear();
         return null;
       }
@@ -34,13 +37,23 @@ final class SecureSessionStorage implements SessionStorage {
       return null;
     }
   }
+
   @override
-  Future<void> save(MemberSession session) => _storage.write(key: _key, value: jsonEncode({'token': session.token, 'expires_at': session.expiresAt.toIso8601String()}));
+  Future<void> save(MemberSession session) => _storage.write(
+    key: _key,
+    value: jsonEncode({
+      'token': session.token,
+      'expires_at': session.expiresAt.toIso8601String(),
+    }),
+  );
   @override
   Future<void> clear() => _storage.delete(key: _key);
 }
 
 final sessionStorageProvider = Provider<SessionStorage>((ref) {
   final config = ref.watch(appConfigProvider);
-  return SecureSessionStorage(const FlutterSecureStorage(), 'donghua.session.v1.${config.apiBaseUrl}');
+  return SecureSessionStorage(
+    const FlutterSecureStorage(),
+    'donghua.session.v1.${config.apiBaseUrl}',
+  );
 });

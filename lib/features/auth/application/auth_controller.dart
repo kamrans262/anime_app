@@ -5,8 +5,13 @@ import '../data/auth_repository.dart';
 import '../data/session_storage.dart';
 import '../domain/member.dart';
 
-final authProvider = AsyncNotifierProvider<AuthController, MemberSession?>(AuthController.new, retry: (_, error) => null);
-final currentMemberProvider = Provider<Member?>((ref) => ref.watch(authProvider).asData?.value?.member);
+final authProvider = AsyncNotifierProvider<AuthController, MemberSession?>(
+  AuthController.new,
+  retry: (_, error) => null,
+);
+final currentMemberProvider = Provider<Member?>(
+  (ref) => ref.watch(authProvider).asData?.value?.member,
+);
 
 class AuthController extends AsyncNotifier<MemberSession?> {
   bool _busy = false;
@@ -18,7 +23,11 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     if (credential == null) return null;
     try {
       final member = await repo.me(credential.token);
-      return MemberSession(token: credential.token, expiresAt: credential.expiresAt, member: member);
+      return MemberSession(
+        token: credential.token,
+        expiresAt: credential.expiresAt,
+        member: member,
+      );
     } on ApiFailure catch (e) {
       if (e.kind != FailureKind.unauthorized) rethrow;
       await storage.clear();
@@ -32,7 +41,9 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     state = const AsyncLoading();
     try {
       final session = await call();
-      if (session.expired) throw const ApiFailure(FailureKind.unauthorized, 'Session expired.');
+      if (session.expired) {
+        throw const ApiFailure(FailureKind.unauthorized, 'Session expired.');
+      }
       await ref.read(sessionStorageProvider).save(session);
       if (ref.mounted) state = AsyncData(session);
     } catch (error, stack) {
@@ -42,9 +53,33 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     }
   }
 
-  Future<void> login({required String email, required String password, String deviceName = 'Donghua4All mobile'}) => _authenticate(() => ref.read(authRepositoryProvider).login(email: email, password: password, deviceName: deviceName));
+  Future<void> login({
+    required String email,
+    required String password,
+    String deviceName = 'Donghua4All mobile',
+  }) => _authenticate(
+    () => ref
+        .read(authRepositoryProvider)
+        .login(email: email, password: password, deviceName: deviceName),
+  );
 
-  Future<void> register({required String name, required String email, required String password, required String confirmation, String deviceName = 'Donghua4All mobile'}) => _authenticate(() => ref.read(authRepositoryProvider).register(name: name, email: email, password: password, confirmation: confirmation, deviceName: deviceName));
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+    required String confirmation,
+    String deviceName = 'Donghua4All mobile',
+  }) => _authenticate(
+    () => ref
+        .read(authRepositoryProvider)
+        .register(
+          name: name,
+          email: email,
+          password: password,
+          confirmation: confirmation,
+          deviceName: deviceName,
+        ),
+  );
 
   Future<void> expireIfCurrent(String token) async {
     if (state.asData?.value?.token != token || _busy) return;
@@ -85,14 +120,24 @@ class AuthController extends AsyncNotifier<MemberSession?> {
   Future<void> updateName(String name) async {
     final session = state.asData?.value;
     if (session == null || _busy) return;
-    final member = await ref.read(authRepositoryProvider).updateName(session.token, name);
-    if (ref.mounted && state.asData?.value?.token == session.token) state = AsyncData(session.withMember(member));
+    final member = await ref
+        .read(authRepositoryProvider)
+        .updateName(session.token, name);
+    if (ref.mounted && state.asData?.value?.token == session.token) {
+      state = AsyncData(session.withMember(member));
+    }
   }
 
-  Future<void> changePassword(String current, String password, String confirmation) async {
+  Future<void> changePassword(
+    String current,
+    String password,
+    String confirmation,
+  ) async {
     final session = state.asData?.value;
     if (session == null) return;
-    await ref.read(authRepositoryProvider).changePassword(session.token, current, password, confirmation);
+    await ref
+        .read(authRepositoryProvider)
+        .changePassword(session.token, current, password, confirmation);
     if (ref.mounted) await expireIfCurrent(session.token);
   }
 }
