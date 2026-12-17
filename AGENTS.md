@@ -25,3 +25,5 @@ Project: anime_app (Android/iOS), existing Laravel backend kamrans262/anime-web,
 8. Tests, security, accessibility, profiling and release.
 
 Definition of done: consistent UI, shared components, clear state ownership, verified API, robust states, responsive and accessible layout, disposed resources and relevant passing tests. Report changes, checks actually run, limitations and remaining tasks after each phase.
+
+Use official standalone material_ui for Flutter 3.50+. Keep CI green before claiming completion; do not suppress migration findings.

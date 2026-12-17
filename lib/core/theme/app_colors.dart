@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
   static const background = Color(0xFF111111);
@@ -9,5 +9,6 @@ abstract final class AppColors {
   static const gold = Color(0xFFFFB321);
   static const text = Color(0xFFEEEEEE);
   static const muted = Color(0xFFAAAAAA);
+  static const destructive = Color(0xFF991B1B);
   static const border = Color(0xFF333333);
 }

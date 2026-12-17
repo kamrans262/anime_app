@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 
@@ -34,8 +34,8 @@ class AppButton extends StatelessWidget {
             dimension: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        else if (icon != null)
-          icon!,
+        else
+          ?icon,
         if (isLoading || icon != null)
           const SizedBox(width: AppSpacing.sm),
         Flexible(child: Text(label, textAlign: TextAlign.center)),
@@ -61,7 +61,7 @@ class AppButton extends StatelessWidget {
       ),
       AppButtonVariant.destructive => FilledButton(
         onPressed: action,
-        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF991B1B)),
+        style: FilledButton.styleFrom(backgroundColor: AppColors.destructive),
         child: content,
       ),
     };
