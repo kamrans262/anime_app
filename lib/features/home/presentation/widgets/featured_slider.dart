@@ -52,8 +52,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
   @override
   void didUpdateWidget(covariant FeaturedSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.count != oldWidget.count &&
-        _index >= widget.count) {
+    if (widget.count != oldWidget.count && _index >= widget.count) {
       _index = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _controller.hasClients) _controller.jumpToPage(0);
@@ -128,7 +127,10 @@ class _FeaturedSliderState extends State<FeaturedSlider>
             .clamp(1.0, 3.0)
             .toDouble();
         final wide = constraints.maxWidth >= 600;
-        final height = wide ? 360.0 + 40 * (scale - 1) : (constraints.maxWidth * 1.04).clamp(280.0, 430.0).toDouble() + 82 * (scale - 1);
+        final height = wide
+            ? 360.0 + 40 * (scale - 1)
+            : (constraints.maxWidth * 1.04).clamp(280.0, 430.0).toDouble() +
+                  82 * (scale - 1);
         return Column(
           children: [
             SizedBox(
@@ -144,16 +146,26 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                 itemBuilder: (context, index) => AnimatedBuilder(
                   animation: _controller,
                   child: _FeaturedSlide(
-                    season: widget.seasons.isEmpty ? null : widget.seasons[index],
+                    season: widget.seasons.isEmpty
+                        ? null
+                        : widget.seasons[index],
                     anime: widget.seasons.isEmpty ? widget.recent[index] : null,
                   ),
                   builder: (context, child) {
                     if (MediaQuery.disableAnimationsOf(context)) return child!;
-                    final offset = (_controller.hasClients && _controller.position.haveDimensions ? _controller.page ?? _index.toDouble() : _index.toDouble()) - index;
+                    final offset =
+                        (_controller.hasClients &&
+                                _controller.position.haveDimensions
+                            ? _controller.page ?? _index.toDouble()
+                            : _index.toDouble()) -
+                        index;
                     final distance = offset.abs().clamp(0.0, 1.0).toDouble();
                     return Transform.scale(
                       scale: 1 - distance * 0.055,
-                      child: Opacity(opacity: 1 - distance * 0.22, child: child),
+                      child: Opacity(
+                        opacity: 1 - distance * 0.22,
+                        child: child,
+                      ),
                     );
                   },
                 ),
@@ -165,10 +177,8 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                 children: [
                   IconButton(
                     tooltip: 'Previous featured anime',
-                    onPressed: () => _move(
-                      (_index - 1 + widget.count) %
-                          widget.count,
-                    ),
+                    onPressed: () =>
+                        _move((_index - 1 + widget.count) % widget.count),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   Flexible(
@@ -180,25 +190,34 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                           children: [
                             for (var i = 0; i < widget.count; i++)
                               AnimatedContainer(
-                                duration: AppMotion.of(context, AppMotion.standard),
+                                duration: AppMotion.of(
+                                  context,
+                                  AppMotion.standard,
+                                ),
                                 width: i == _index ? 24 : 6,
                                 height: 5,
                                 decoration: BoxDecoration(
-                                  color: i == _index ? AppColors.highlight : AppColors.muted,
-                                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                                  color: i == _index
+                                      ? AppColors.highlight
+                                      : AppColors.muted,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadius.pill,
+                                  ),
                                 ),
                               ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        Text('${_index + 1} / ${widget.count}', style: Theme.of(context).textTheme.labelSmall),
+                        Text(
+                          '${_index + 1} / ${widget.count}',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ],
                     ),
                   ),
                   IconButton(
                     tooltip: 'Next featured anime',
-                    onPressed: () =>
-                        _move((_index + 1) % widget.count),
+                    onPressed: () => _move((_index + 1) % widget.count),
                     icon: const Icon(Icons.chevron_right),
                   ),
                   if (widget.autoPlay &&
@@ -245,7 +264,12 @@ class _FeaturedSlide extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 stops: [0.0, 0.30, 0.72, 1.0],
-                colors: [Color(0x22111111), Color(0x00111111), Color(0xC4111111), Color(0xFF111111)],
+                colors: [
+                  Color(0x22111111),
+                  Color(0x00111111),
+                  Color(0xC4111111),
+                  Color(0xFF111111),
+                ],
               ),
             ),
           ),
@@ -253,10 +277,22 @@ class _FeaturedSlide extends StatelessWidget {
             top: 14,
             left: 14,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(AppRadius.pill)),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                child: Text(season == null ? 'RECENTLY ADDED' : 'FEATURED', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                child: Text(
+                  season == null ? 'RECENTLY ADDED' : 'FEATURED',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: AppColors.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ),
@@ -270,9 +306,29 @@ class _FeaturedSlide extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, height: 1.08, shadows: const [Shadow(blurRadius: 12, color: Colors.black)])),
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: Colors.white,
+                            height: 1.08,
+                            shadows: const [
+                              Shadow(blurRadius: 12, color: Colors.black),
+                            ],
+                          ),
+                    ),
                     const SizedBox(height: AppSpacing.sm),
-                    Text(season == null ? (anime?.status ?? '') : 'S${season!.number}  •  ${season!.status}', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white70)),
+                    Text(
+                      season == null
+                          ? (anime?.status ?? '')
+                          : 'S${season!.number}  •  ${season!.status}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: Colors.white70),
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     AppButton(
                       label: 'Watch now',

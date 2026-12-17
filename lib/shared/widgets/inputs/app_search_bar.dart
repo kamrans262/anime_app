@@ -4,7 +4,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 
 class AppSearchBar extends StatelessWidget {
-  const AppSearchBar({super.key, required this.controller, this.onChanged, this.onSubmitted});
+  const AppSearchBar({
+    super.key,
+    required this.controller,
+    this.onChanged,
+    this.onSubmitted,
+  });
   final TextEditingController controller;
   final ValueChanged<String>? onChanged, onSubmitted;
 
@@ -27,16 +32,31 @@ class AppSearchBar extends StatelessWidget {
         counterText: '',
         filled: true,
         fillColor: AppColors.elevatedSurface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 17,
+        ),
         border: border,
         enabledBorder: border,
-        focusedBorder: border.copyWith(borderSide: const BorderSide(color: AppColors.highlight, width: 1.5)),
-        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.highlight),
+        focusedBorder: border.copyWith(
+          borderSide: const BorderSide(color: AppColors.highlight, width: 1.5),
+        ),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          color: AppColors.highlight,
+        ),
         suffixIcon: ValueListenableBuilder(
           valueListenable: controller,
           builder: (context, value, child) => value.text.isEmpty
               ? const SizedBox.shrink()
-              : IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close_rounded), onPressed: () { controller.clear(); onChanged?.call(''); }),
+              : IconButton(
+                  tooltip: 'Clear search',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged?.call('');
+                  },
+                ),
         ),
       ),
     );

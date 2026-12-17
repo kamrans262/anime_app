@@ -19,7 +19,10 @@ Future<int?> firstPlayableEpisode(
   return null;
 }
 
-final playAnimeProvider = FutureProvider.autoDispose.family<int?, int>((ref, id) async {
+final playAnimeProvider = FutureProvider.autoDispose.family<int?, int>((
+  ref,
+  id,
+) async {
   final seasons = (await ref.watch(seasonsProvider(id).future)).value;
   final repo = await ref.watch(catalogRepositoryProvider.future);
   return firstPlayableEpisode(seasons, (seasonId, page) async {

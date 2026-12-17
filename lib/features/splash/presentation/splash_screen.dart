@@ -12,7 +12,11 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BrandLogo(width: (MediaQuery.sizeOf(context).width * 0.86).clamp(200.0, 440.0).toDouble()),
+            BrandLogo(
+              width: (MediaQuery.sizeOf(context).width * 0.86)
+                  .clamp(200.0, 440.0)
+                  .toDouble(),
+            ),
             const SizedBox(height: AppSpacing.xl),
             const SizedBox.square(
               dimension: 24,

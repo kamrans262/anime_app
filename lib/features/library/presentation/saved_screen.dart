@@ -28,8 +28,16 @@ class SavedScreen extends ConsumerWidget {
             ref.invalidate(localSavedProvider);
           },
           builder: (items) => items.isEmpty
-              ? const AppStateView(state: AppViewState.empty, title: 'No saved anime yet', message: 'Tap the bookmark on an anime to save it.')
-              : TwoColumnGrid(itemCount: items.length, itemBuilder: (_, index) => PlayableAnimeCard(anime: items[index])),
+              ? const AppStateView(
+                  state: AppViewState.empty,
+                  title: 'No saved anime yet',
+                  message: 'Tap the bookmark on an anime to save it.',
+                )
+              : TwoColumnGrid(
+                  itemCount: items.length,
+                  itemBuilder: (_, index) =>
+                      PlayableAnimeCard(anime: items[index]),
+                ),
         ),
       ],
     ),

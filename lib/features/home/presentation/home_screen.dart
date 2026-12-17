@@ -91,7 +91,10 @@ class _HomeContent extends ConsumerWidget {
       children: [
         if (feed.stale) const SavedContentNotice(),
         if (data.featured.isNotEmpty || data.recent.isNotEmpty)
-          FeaturedSlider(seasons: data.featured, recent: data.recent.take(6).toList()),
+          FeaturedSlider(
+            seasons: data.featured,
+            recent: data.recent.take(6).toList(),
+          ),
         if (resume.isNotEmpty) ...[
           SectionHeader(
             title: 'Continue watching',
@@ -117,7 +120,8 @@ class _HomeContent extends ConsumerWidget {
             aspectRatio: AppSizes.videoRatio,
             captionHeight: 58,
             itemCount: data.latest.take(6).length,
-            itemBuilder: (_, index) => LatestEpisodeCard(episode: data.latest[index]),
+            itemBuilder: (_, index) =>
+                LatestEpisodeCard(episode: data.latest[index]),
           ),
         if (data.latest.isEmpty)
           const AppStateView(
@@ -132,7 +136,8 @@ class _HomeContent extends ConsumerWidget {
         if (data.recent.isNotEmpty)
           TwoColumnGrid(
             itemCount: data.recent.length,
-            itemBuilder: (_, index) => PlayableAnimeCard(anime: data.recent[index]),
+            itemBuilder: (_, index) =>
+                PlayableAnimeCard(anime: data.recent[index]),
           )
         else
           const AppStateView(

@@ -23,13 +23,9 @@ class PlayableAnimeCard extends StatelessWidget {
         ),
       ),
       Positioned(
-        top: 4,
-        right: 4,
-        child: Material(
-          color: Colors.black54,
-          shape: const CircleBorder(),
-          child: LocalSaveButton(anime: anime),
-        ),
+        top: 0,
+        right: 0,
+        child: LocalSaveButton(anime: anime, compact: true),
       ),
     ],
   );

@@ -188,7 +188,10 @@ class _OfficialPlayerState extends State<OfficialPlayer>
                   shape: const CircleBorder(),
                   child: IconButton(
                     tooltip: 'Exit fullscreen',
-                    icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+                    icon: const Icon(
+                      Icons.fullscreen_exit,
+                      color: Colors.white,
+                    ),
                     onPressed: _closeFullscreen,
                   ),
                 ),
@@ -263,7 +266,10 @@ class _OfficialPlayerState extends State<OfficialPlayer>
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            AppImage(url: widget.thumbnailUrl, aspectRatio: AppSizes.videoRatio),
+                            AppImage(
+                              url: widget.thumbnailUrl,
+                              aspectRatio: AppSizes.videoRatio,
+                            ),
                             const ColoredBox(color: Colors.black54),
                             const Center(
                               child: CircularProgressIndicator(

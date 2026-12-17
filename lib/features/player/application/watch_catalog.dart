@@ -49,28 +49,29 @@ final class RelatedCatalog {
   final bool genreMatched;
 }
 
-final relatedAnimeProvider = FutureProvider.autoDispose.family<RelatedCatalog, int>((
-  ref,
-  id,
-) async {
-  final anime = (await ref.watch(animeDetailsProvider(id).future)).value;
-  final repo = await ref.watch(catalogRepositoryProvider.future);
-  final related = <int, Anime>{};
-  for (final genre in anime.genres.take(2)) {
-    if (!ref.mounted) throw StateError('Related catalog disposed');
-    final page = await repo.animes(CatalogFilter(genre: genre.slug));
-    for (final item in page.value.items) {
-      if (item.id != id) related[item.id] = item;
-    }
-    if (related.length >= 6) break;
-  }
-  if (related.isNotEmpty) {
-    return RelatedCatalog(related.values.take(6).toList(), genreMatched: true);
-  }
-  if (!ref.mounted) throw StateError('Related catalog disposed');
-  final page = await repo.animes(const CatalogFilter());
-  return RelatedCatalog(
-    page.value.items.where((item) => item.id != id).take(6).toList(),
-    genreMatched: false,
-  );
-}, retry: (_, error) => null);
+final relatedAnimeProvider = FutureProvider.autoDispose
+    .family<RelatedCatalog, int>((ref, id) async {
+      final anime = (await ref.watch(animeDetailsProvider(id).future)).value;
+      final repo = await ref.watch(catalogRepositoryProvider.future);
+      final related = <int, Anime>{};
+      for (final genre in anime.genres.take(2)) {
+        if (!ref.mounted) throw StateError('Related catalog disposed');
+        final page = await repo.animes(CatalogFilter(genre: genre.slug));
+        for (final item in page.value.items) {
+          if (item.id != id) related[item.id] = item;
+        }
+        if (related.length >= 6) break;
+      }
+      if (related.isNotEmpty) {
+        return RelatedCatalog(
+          related.values.take(6).toList(),
+          genreMatched: true,
+        );
+      }
+      if (!ref.mounted) throw StateError('Related catalog disposed');
+      final page = await repo.animes(const CatalogFilter());
+      return RelatedCatalog(
+        page.value.items.where((item) => item.id != id).take(6).toList(),
+        genreMatched: false,
+      );
+    }, retry: (_, error) => null);

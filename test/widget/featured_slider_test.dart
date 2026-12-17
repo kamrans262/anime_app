@@ -5,16 +5,37 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('recently added carousel remains available without featured seasons', (tester) async {
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: const Scaffold(body: SingleChildScrollView(child: FeaturedSlider(seasons: [], recent: [
-      Anime(id: 1, title: 'New release', slug: 'new-release', status: 'ongoing'),
-    ], autoPlay: false)))));
-    await tester.pumpAndSettle();
-    expect(find.text('RECENTLY ADDED'), findsOneWidget);
-    expect(find.text('New release'), findsOneWidget);
-    expect(find.text('Watch now'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'recently added carousel remains available without featured seasons',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: FeaturedSlider(
+                seasons: [],
+                recent: [
+                  Anime(
+                    id: 1,
+                    title: 'New release',
+                    slug: 'new-release',
+                    status: 'ongoing',
+                  ),
+                ],
+                autoPlay: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('RECENTLY ADDED'), findsOneWidget);
+      expect(find.text('New release'), findsOneWidget);
+      expect(find.text('Watch now'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   const seasons = [
     Season(

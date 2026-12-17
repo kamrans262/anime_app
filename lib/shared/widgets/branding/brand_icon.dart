@@ -35,15 +35,15 @@ class BrandIcon extends StatelessWidget {
   Widget build(BuildContext context) => glyph == BrandGlyph.latest
       ? Icon(Icons.new_releases_outlined, size: size, color: color)
       : SvgPicture.asset(
-    AppAssets.icon(glyph.name),
-    width: size,
-    height: size,
-    colorFilter: ColorFilter.mode(
-      color ??
-          IconTheme.of(context).color ??
-          Theme.of(context).colorScheme.onSurface,
-      BlendMode.srcIn,
-    ),
-    excludeFromSemantics: true,
-  );
+          AppAssets.icon(glyph.name),
+          width: size,
+          height: size,
+          colorFilter: ColorFilter.mode(
+            color ??
+                IconTheme.of(context).color ??
+                Theme.of(context).colorScheme.onSurface,
+            BlendMode.srcIn,
+          ),
+          excludeFromSemantics: true,
+        );
 }

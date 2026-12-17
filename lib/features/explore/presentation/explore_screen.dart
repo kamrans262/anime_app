@@ -130,7 +130,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       captionHeight: 64,
                       itemBuilder: (context, index) {
                         final anime = result.items[index];
-                        return PlayableAnimeCard(anime: anime, subtitle: [anime.status, if (anime.year != null) '${anime.year}'].join(' · '));
+                        return PlayableAnimeCard(
+                          anime: anime,
+                          subtitle: [
+                            anime.status,
+                            if (anime.year != null) '${anime.year}',
+                          ].join(' · '),
+                        );
                       },
                     )
                   else if (page.isLoading)

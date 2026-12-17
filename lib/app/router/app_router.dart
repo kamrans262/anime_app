@@ -106,7 +106,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: AppRoutes.accountLibrary, builder: (_, _) => const LibraryScreen()),
+      GoRoute(
+        path: AppRoutes.accountLibrary,
+        builder: (_, _) => const LibraryScreen(),
+      ),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (_, state) => SignInScreen(

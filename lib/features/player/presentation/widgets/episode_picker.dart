@@ -34,7 +34,11 @@ class _EpisodePickerState extends ConsumerState<EpisodePicker> {
           child: Row(
             children: [
               if (available.isEmpty)
-                _NumberTile(label: 'S${episode.seasonNumber}', selected: true, onTap: () {}),
+                _NumberTile(
+                  label: 'S${episode.seasonNumber}',
+                  selected: true,
+                  onTap: () {},
+                ),
               for (final season in available)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
@@ -47,7 +51,8 @@ class _EpisodePickerState extends ConsumerState<EpisodePicker> {
               if (seasons.hasError)
                 IconButton(
                   tooltip: 'Retry seasons',
-                  onPressed: () => ref.invalidate(seasonsProvider(episode.animeId)),
+                  onPressed: () =>
+                      ref.invalidate(seasonsProvider(episode.animeId)),
                   icon: const Icon(Icons.refresh),
                 ),
             ],
@@ -85,7 +90,10 @@ class _EpisodeRail extends ConsumerWidget {
     }
     final page = first.asData?.value.value;
     if (page == null || location.isLoading) {
-      return const SizedBox(height: 48, child: Center(child: LinearProgressIndicator()));
+      return const SizedBox(
+        height: 48,
+        child: Center(child: LinearProgressIndicator()),
+      );
     }
     if (page.total == 0) return const Text('No published episodes');
     return _NumberRail(
@@ -123,12 +131,15 @@ class _NumberRailState extends State<_NumberRail> {
     super.didChangeDependencies();
     final extent = _extent(context);
     _controller ??= ScrollController(
-      initialScrollOffset: (widget.initialIndex * extent - extent * 2).clamp(0.0, double.infinity).toDouble(),
+      initialScrollOffset: (widget.initialIndex * extent - extent * 2)
+          .clamp(0.0, double.infinity)
+          .toDouble(),
     );
   }
 
   double _extent(BuildContext context) =>
-      56.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0).toDouble();
+      56.0 *
+      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0).toDouble();
 
   @override
   void dispose() {
@@ -153,26 +164,41 @@ class _NumberRailState extends State<_NumberRail> {
             final result = page == 1
                 ? null
                 : ref.watch(episodePageProvider((widget.seasonId, page)));
-            final items = page == 1 ? widget.first.items : result?.asData?.value.value.items;
-            final item = items != null && local < items.length ? items[local] : null;
+            final items = page == 1
+                ? widget.first.items
+                : result?.asData?.value.value.items;
+            final item = items != null && local < items.length
+                ? items[local]
+                : null;
             return Padding(
               padding: const EdgeInsets.only(right: AppSpacing.sm),
               child: item != null
                   ? _NumberTile(
-                      label: item.number == item.number.toInt() ? '${item.number.toInt()}' : '${item.number}',
+                      label: item.number == item.number.toInt()
+                          ? '${item.number.toInt()}'
+                          : '${item.number}',
                       selected: item.id == widget.activeId,
                       onTap: item.id == widget.activeId
                           ? () {}
-                          : () => context.pushReplacement(AppRoutes.episode(item.id)),
+                          : () => context.pushReplacement(
+                              AppRoutes.episode(item.id),
+                            ),
                       semanticLabel: 'Episode ${item.number}',
                     )
                   : result?.hasError == true
                   ? IconButton(
                       tooltip: 'Retry episodes',
-                      onPressed: () => ref.invalidate(episodePageProvider((widget.seasonId, page))),
+                      onPressed: () => ref.invalidate(
+                        episodePageProvider((widget.seasonId, page)),
+                      ),
                       icon: const Icon(Icons.refresh),
                     )
-                  : const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+                  : const Center(
+                      child: SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
             );
           },
         );
@@ -182,7 +208,12 @@ class _NumberRailState extends State<_NumberRail> {
 }
 
 class _NumberTile extends StatelessWidget {
-  const _NumberTile({required this.label, required this.selected, required this.onTap, this.semanticLabel});
+  const _NumberTile({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.semanticLabel,
+  });
   final String label;
   final String? semanticLabel;
   final bool selected;

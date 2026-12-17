@@ -28,7 +28,8 @@ class LibraryScreen extends ConsumerWidget {
           title: 'Your library awaits',
           message: 'Sign in to access your saved anime, followed shows and watch history.',
           actionLabel: 'Sign in',
-          onAction: () => context.push(AppRoutes.loginFor(AppRoutes.accountLibrary)),
+          onAction: () =>
+              context.push(AppRoutes.loginFor(AppRoutes.accountLibrary)),
         ),
       );
     }

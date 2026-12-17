@@ -76,7 +76,6 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
   );
 }
 
- 
 /// One full-height selection capsule contains both the icon and its label.
 class FloatingBottomNavigation extends StatelessWidget {
   const FloatingBottomNavigation({
@@ -148,9 +147,7 @@ class _FloatingDestination extends StatelessWidget {
         curve: AppMotion.curve,
         constraints: const BoxConstraints(minHeight: 62),
         decoration: BoxDecoration(
-          color: selected
-              ? AppColors.navigationIndicator
-              : Colors.transparent,
+          color: selected ? AppColors.navigationIndicator : Colors.transparent,
           borderRadius: radius,
         ),
         child: Material(
@@ -161,10 +158,7 @@ class _FloatingDestination extends StatelessWidget {
             splashColor: color.withValues(alpha: 0.12),
             highlightColor: color.withValues(alpha: 0.08),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 2,
-                vertical: 6,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
@@ -177,9 +171,7 @@ class _FloatingDestination extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: color,
                       fontSize: 11,
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       height: 1.15,
                     ),
                   ),

@@ -6,5 +6,7 @@ class MemorySavedStore implements SavedStore {
   @override
   Future<List<Anime>> read() async => List.of(_items);
   @override
-  Future<void> write(List<Anime> items) async { _items = List.of(items); }
+  Future<void> write(List<Anime> items) async {
+    _items = List.of(items);
+  }
 }

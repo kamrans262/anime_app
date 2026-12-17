@@ -35,7 +35,9 @@ class EpisodeRouteScreen extends ConsumerWidget {
           icon: const Icon(Icons.history),
           onPressed: () {
             if (ref.read(memberScopeProvider) == null) {
-              context.pushReplacement(AppRoutes.loginFor(AppRoutes.episode(id)));
+              context.pushReplacement(
+                AppRoutes.loginFor(AppRoutes.episode(id)),
+              );
               return;
             }
             showModalBottomSheet<void>(
@@ -43,7 +45,9 @@ class EpisodeRouteScreen extends ConsumerWidget {
               builder: (_) => SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: SingleChildScrollView(child: WatchProgress(episodeId: id)),
+                  child: SingleChildScrollView(
+                    child: WatchProgress(episodeId: id),
+                  ),
                 ),
               ),
             );
@@ -66,7 +70,11 @@ class _EpisodeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sourceProvider = sourcesProvider(episode.id);
-    final anime = ref.watch(animeDetailsProvider(episode.animeId)).asData?.value.value;
+    final anime = ref
+        .watch(animeDetailsProvider(episode.animeId))
+        .asData
+        ?.value
+        .value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -79,10 +87,39 @@ class _EpisodeContent extends ConsumerWidget {
                   title: 'No playback source available',
                   message: 'Only approved video sources are shown.',
                 )
-              : _SourceSelection(sources: sources, thumbnail: episode.thumbnailUrl),
+              : _SourceSelection(
+                  sources: sources,
+                  thumbnail: episode.thumbnailUrl,
+                ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Row(children: [Expanded(child: Text(anime?.title ?? episode.title, style: Theme.of(context).textTheme.headlineSmall)), if (anime != null) LocalSaveButton(anime: anime), if (ref.watch(memberScopeProvider) != null) IconButton(tooltip: 'Account anime options', icon: const Icon(Icons.more_vert), onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: SingleChildScrollView(child: AnimeMemberControls(animeId: episode.animeId))))))]),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                anime?.title ?? episode.title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            if (anime != null) LocalSaveButton(anime: anime),
+            if (ref.watch(memberScopeProvider) != null)
+              IconButton(
+                tooltip: 'Account anime options',
+                icon: const Icon(Icons.more_vert),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  builder: (_) => SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: SingleChildScrollView(
+                        child: AnimeMemberControls(animeId: episode.animeId),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
         const SizedBox(height: AppSpacing.md),
         EpisodePicker(episode: episode),
         const SizedBox(height: AppSpacing.xl),
@@ -124,7 +161,11 @@ class _SourceSelectionState extends State<_SourceSelection> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
               children: [
-                const Icon(Icons.play_circle_outline, size: 18, color: AppColors.highlight),
+                const Icon(
+                  Icons.play_circle_outline,
+                  size: 18,
+                  color: AppColors.highlight,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -142,7 +183,10 @@ class _SourceSelectionState extends State<_SourceSelection> {
                     onSelected: (id) => setState(() => _selected = id),
                     itemBuilder: (_) => [
                       for (final item in sources)
-                        PopupMenuItem(value: item.id, child: Text(PlayerPolicy.label(item))),
+                        PopupMenuItem(
+                          value: item.id,
+                          child: Text(PlayerPolicy.label(item)),
+                        ),
                     ],
                   ),
                 IconButton(
@@ -170,7 +214,10 @@ class _RelatedAnime extends ConsumerWidget {
     builder: (related) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(related.genreMatched ? 'Related' : 'More to explore', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          related.genreMatched ? 'Related' : 'More to explore',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpacing.md),
         if (related.items.isEmpty)
           const Text('No other anime available')
@@ -178,7 +225,10 @@ class _RelatedAnime extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final width = (constraints.maxWidth - AppSpacing.md) / 2;
-              final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0).toDouble();
+              final scale = MediaQuery.textScalerOf(context)
+                  .scale(1)
+                  .clamp(1.0, 3.0)
+                  .toDouble();
               return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),

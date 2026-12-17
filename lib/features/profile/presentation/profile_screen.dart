@@ -47,7 +47,11 @@ class ProfileScreen extends ConsumerWidget {
               ),
           ] else ...[
             AccountSettings(key: ObjectKey(scope), member: member),
-            ListTile(leading: const Icon(Icons.library_books_outlined), title: const Text('Account library'), onTap: () => context.push(AppRoutes.accountLibrary)),
+            ListTile(
+              leading: const Icon(Icons.library_books_outlined),
+              title: const Text('Account library'),
+              onTap: () => context.push(AppRoutes.accountLibrary),
+            ),
             const SectionHeader(title: 'Notifications'),
             NotificationSettings(key: ObjectKey(scope)),
             const SizedBox(height: AppSpacing.lg),

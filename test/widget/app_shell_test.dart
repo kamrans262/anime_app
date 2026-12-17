@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anime_app/features/library/application/local_saved.dart';
+
 import '../fixtures/memory_saved_store.dart';
 
 import 'package:anime_app/shared/widgets/layout/adaptive_navigation.dart';

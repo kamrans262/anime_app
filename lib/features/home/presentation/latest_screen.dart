@@ -31,7 +31,9 @@ class _LatestScreenState extends ConsumerState<LatestScreen> {
           final repo = await ref.read(catalogRepositoryProvider.future);
           await repo.latest(page: _page, refresh: true);
         } catch (_) {
-          if (context.mounted) AppFeedback.showMessage(context, 'Unable to refresh episodes');
+          if (context.mounted) {
+            AppFeedback.showMessage(context, 'Unable to refresh episodes');
+          }
         } finally {
           if (mounted) ref.invalidate(provider);
         }
@@ -39,7 +41,10 @@ class _LatestScreenState extends ConsumerState<LatestScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Latest episodes', style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            'Latest episodes',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: AppSpacing.sm),
           const Text('Newly published episodes'),
           const SizedBox(height: AppSpacing.lg),
@@ -50,15 +55,23 @@ class _LatestScreenState extends ConsumerState<LatestScreen> {
               children: [
                 if (result.stale) const SavedContentNotice(),
                 if (result.value.items.isEmpty)
-                  const AppStateView(state: AppViewState.empty, title: 'No episodes yet')
+                  const AppStateView(
+                    state: AppViewState.empty,
+                    title: 'No episodes yet',
+                  )
                 else
                   TwoColumnGrid(
                     aspectRatio: AppSizes.videoRatio,
                     captionHeight: 58,
                     itemCount: result.value.items.length,
-                    itemBuilder: (_, index) => LatestEpisodeCard(episode: result.value.items[index]),
+                    itemBuilder: (_, index) =>
+                        LatestEpisodeCard(episode: result.value.items[index]),
                   ),
-                PageControls(current: _page, last: result.value.last, onChanged: (page) => setState(() => _page = page)),
+                PageControls(
+                  current: _page,
+                  last: result.value.last,
+                  onChanged: (page) => setState(() => _page = page),
+                ),
               ],
             ),
           ),

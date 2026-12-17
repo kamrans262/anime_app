@@ -20,16 +20,21 @@ class PlayAnimeScreen extends ConsumerWidget {
     if (episodeId != null) return EpisodeRouteScreen(id: episodeId);
     final anime = ref.watch(animeDetailsProvider(id)).asData?.value.value;
     return AppScaffold(
-      header: AppBar(title: Text(anime?.title ?? 'Now playing'), actions: [
-        if (anime != null) LocalSaveButton(anime: anime),
-      ]),
+      header: AppBar(
+        title: Text(anime?.title ?? 'Now playing'),
+        actions: [if (anime != null) LocalSaveButton(anime: anime)],
+      ),
       body: AsyncContent(
         value: playback,
         onRetry: () {
           ref.invalidate(seasonsProvider(id));
           ref.invalidate(playAnimeProvider(id));
         },
-        builder: (_) => const AppStateView(state: AppViewState.empty, title: 'No published episodes yet', message: 'Save this anime to watch when episodes are available.'),
+        builder: (_) => const AppStateView(
+          state: AppViewState.empty,
+          title: 'No published episodes yet',
+          message: 'Save this anime to watch when episodes are available.',
+        ),
       ),
     );
   }

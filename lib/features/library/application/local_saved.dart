@@ -22,39 +22,52 @@ class HiveSavedStore implements SavedStore {
     final raw = box.get(key);
     if (raw == null) return [];
     final items = jsonDecode(raw) as List;
-    return items.map((item) => Anime.fromJson(Map<String, dynamic>.from(item as Map))).toList();
+    return items
+        .map((item) => Anime.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
   @override
-  Future<void> write(List<Anime> items) => box.put(key, jsonEncode([
-    for (final item in items)
-      {
-        'id': item.id,
-        'title': item.title,
-        'slug': item.slug,
-        'status': item.status,
-        'poster_url': item.posterUrl,
-      },
-  ]));
+  Future<void> write(List<Anime> items) => box.put(
+    key,
+    jsonEncode([
+      for (final item in items)
+        {
+          'id': item.id,
+          'title': item.title,
+          'slug': item.slug,
+          'status': item.status,
+          'poster_url': item.posterUrl,
+        },
+    ]),
+  );
 }
 
 final savedStoreProvider = FutureProvider<SavedStore>((ref) async {
   final config = ref.watch(appConfigProvider);
   final directory = await getApplicationSupportDirectory();
-  final box = await Hive.openBox<String>('donghua_saved_v1', path: directory.path);
-  ref.onDispose(() { box.close(); });
+  final box = await Hive.openBox<String>(
+    'donghua_saved_v1',
+    path: directory.path,
+  );
+  ref.onDispose(() {
+    box.close();
+  });
   return HiveSavedStore(box, config.apiBaseUrl.toString());
 }, retry: (_, error) => null);
 
-final localSavedProvider = AsyncNotifierProvider<LocalSavedController, List<Anime>>(
-  LocalSavedController.new, retry: (_, error) => null,
-);
+final localSavedProvider =
+    AsyncNotifierProvider<LocalSavedController, List<Anime>>(
+      LocalSavedController.new,
+      retry: (_, error) => null,
+    );
 
 class LocalSavedController extends AsyncNotifier<List<Anime>> {
   bool _busy = false;
 
   @override
-  Future<List<Anime>> build() async => (await ref.watch(savedStoreProvider.future)).read();
+  Future<List<Anime>> build() async =>
+      (await ref.watch(savedStoreProvider.future)).read();
 
   Future<void> toggle(Anime anime) async {
     final current = state.asData?.value;
