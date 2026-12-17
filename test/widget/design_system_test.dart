@@ -12,15 +12,13 @@ void main() {
         theme: AppTheme.dark,
         home: const DesignSystemShowcase(),
       ));
-      await tester.pumpAndSettle();
+      // The loading-button preview deliberately animates indefinitely.
+      await tester.pump(const Duration(milliseconds: 650));
       expect(find.text('Design system'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(
-        find.text('Poster skeletons'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Poster skeletons'));
+      // The loading-button preview deliberately animates indefinitely.
+      await tester.pump(const Duration(milliseconds: 650));
       expect(find.text('Poster skeletons'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
