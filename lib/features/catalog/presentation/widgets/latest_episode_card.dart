@@ -65,10 +65,8 @@ class LatestEpisodeCard extends StatelessWidget {
             episode.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontSize: 14,
-              height: 1.25,
-            ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontSize: 14, height: 1.25),
           ),
         ),
       ],

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets(
-    'white capsule includes icon and label and moves with selection',
+    'large text selection keeps icon and label visible',
     (tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.binding.setSurfaceSize(const Size(320, 640));
@@ -45,6 +45,7 @@ void main() {
           decoration.color,
           active ? AppColors.navigationIndicator : Colors.transparent,
         );
+        expect(decoration.shape, BoxShape.rectangle);
         final text = find.descendant(of: tile, matching: find.text(label));
         final icon = find.descendant(
           of: tile,
@@ -79,6 +80,57 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final width in [320.0, 390.0, 540.0]) {
+    testWidgets('selected tab is a true circle at width $width', (tester) async {
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.binding.setSurfaceSize(Size(width, 800));
+      var selected = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => AdaptiveNavigation(
+                destinations: const [
+                  AppDestination('Home', BrandGlyph.home),
+                  AppDestination('Explore', BrandGlyph.explore),
+                  AppDestination('Latest', BrandGlyph.latest),
+                  AppDestination('Saved', BrandGlyph.library),
+                  AppDestination('Profile', BrandGlyph.profile),
+                ],
+                selectedIndex: selected,
+                onSelected: (index) => setState(() => selected = index),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      void verify(String glyph, String label, bool active) {
+        final tile = find.byKey(ValueKey('bottom-tab-$glyph'));
+        final decoration =
+            tester.widget<AnimatedContainer>(tile).decoration! as BoxDecoration;
+        final size = tester.getSize(tile);
+        expect(decoration.shape, BoxShape.circle);
+        expect(size.width, size.height);
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(decoration.color, active ? AppColors.navigationIndicator : Colors.transparent);
+        final center = tester.getCenter(tile);
+        final text = find.descendant(of: tile, matching: find.text(label));
+        final icon = find.descendant(of: tile, matching: find.byType(BrandIcon));
+        expect((tester.getCenter(text) - center).distance, lessThan(size.width / 2));
+        expect((tester.getCenter(icon) - center).distance, lessThan(size.width / 2));
+      }
+      verify('home', 'Home', true);
+      await tester.tap(find.text('Explore'));
+      await tester.pumpAndSettle();
+      expect(selected, 1);
+      verify('home', 'Home', false);
+      verify('explore', 'Explore', true);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('switches between bar and rail by constraints', (tester) async {
     addTearDown(() => tester.binding.setSurfaceSize(null));
