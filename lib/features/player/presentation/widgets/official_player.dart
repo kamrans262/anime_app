@@ -8,14 +8,16 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../shared/widgets/buttons/app_button.dart';
+import '../../../../shared/widgets/media/app_image.dart';
 import '../../../catalog/domain/catalog_models.dart';
 import '../../domain/player_policy.dart';
 
 /// Exactly one platform WebView for the selected source. No script bridge,
 /// hidden player, credential injection, download, or media proxy.
 class OfficialPlayer extends StatefulWidget {
-  const OfficialPlayer({super.key, required this.source});
+  const OfficialPlayer({super.key, required this.source, this.thumbnailUrl});
   final VideoSource source;
+  final String? thumbnailUrl;
   @override
   State<OfficialPlayer> createState() => _OfficialPlayerState();
 }
@@ -173,18 +175,27 @@ class _OfficialPlayerState extends State<OfficialPlayer>
       fullscreenDialog: true,
       builder: (context) => Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          backgroundColor: Colors.black,
-          actions: [
-            IconButton(
-              tooltip: 'Exit fullscreen',
-              icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
-              onPressed: _closeFullscreen,
-            ),
-          ],
+        body: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              view,
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Material(
+                  color: Colors.black54,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Exit fullscreen',
+                    icon: const Icon(Icons.fullscreen_exit, color: Colors.white),
+                    onPressed: _closeFullscreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        body: SafeArea(child: view),
       ),
     );
     _fullscreenRoute = route;
@@ -248,9 +259,21 @@ class _OfficialPlayerState extends State<OfficialPlayer>
                     if (controller != null)
                       WebViewWidget(controller: controller),
                     if (_loading)
-                      const Align(
-                        alignment: Alignment.topCenter,
-                        child: LinearProgressIndicator(),
+                      IgnorePointer(
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            AppImage(url: widget.thumbnailUrl, aspectRatio: AppSizes.videoRatio),
+                            const ColoredBox(color: Colors.black54),
+                            const Center(
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                                semanticsLabel: 'Loading video',
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                   ],
                 ),

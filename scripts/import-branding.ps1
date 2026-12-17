@@ -36,7 +36,8 @@ try {
     }
     $foreground = Join-Path $root 'android/app/src/main/res/drawable-nodpi'
     New-Item -ItemType Directory -Force -Path $foreground | Out-Null
-    Copy-Item (Join-Path $branding 'adaptive-foreground.png') -Destination (Join-Path $foreground 'brand_foreground.png') -Force
+    Copy-Item (Join-Path $branding 'splash-android12.png') -Destination (Join-Path $foreground 'brand_foreground.png') -Force
+    Copy-Item (Join-Path $branding 'splash.png') -Destination (Join-Path $foreground 'brand_splash.png') -Force
     if ($LaravelDirectory) {
         if (!(Test-Path (Join-Path $LaravelDirectory 'artisan'))) { throw 'LaravelDirectory is not a Laravel checkout.' }
         $webDest = Join-Path $LaravelDirectory 'public/brand'
