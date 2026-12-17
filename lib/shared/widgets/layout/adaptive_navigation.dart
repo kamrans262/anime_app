@@ -65,11 +65,11 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
             child: Material(
               key: const ValueKey('floating-bottom-navigation'),
-              color: AppColors.surface,
+              color: AppColors.navigationSurface,
               elevation: 8,
               shadowColor: Colors.black54,
               shape: const StadiumBorder(
-                side: BorderSide(color: AppColors.border),
+                side: BorderSide(color: AppColors.navigationBorder),
               ),
               clipBehavior: Clip.antiAlias,
               child: NavigationBar(
@@ -77,13 +77,14 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
                 backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
                 elevation: 0,
-                indicatorColor: const Color(0xFF572323),
+                indicatorColor: AppColors.navigationIndicator,
                 selectedIndex: widget.selectedIndex,
                 onDestinationSelected: widget.onSelected,
                 destinations: [
                   for (final d in widget.destinations)
                     NavigationDestination(
-                      icon: BrandIcon(d.glyph),
+                      icon: BrandIcon(d.glyph, color: AppColors.navigationInactive),
+                      selectedIcon: BrandIcon(d.glyph, color: AppColors.navigationSelected),
                       label: d.label,
                     ),
                 ],

@@ -93,7 +93,8 @@ class _HomeContent extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (feed.stale) const SavedContentNotice(),
-        if (data.featured.isNotEmpty) FeaturedSlider(seasons: data.featured),
+        if (data.featured.isNotEmpty || data.recent.isNotEmpty)
+          FeaturedSlider(seasons: data.featured, recent: data.recent.take(6).toList()),
         if (resume.isNotEmpty) ...[
           SectionHeader(
             title: 'Continue watching',

@@ -10,5 +10,11 @@ abstract final class AppColors {
   static const text = Color(0xFFEEEEEE);
   static const muted = Color(0xFFAAAAAA);
   static const destructive = Color(0xFF991B1B);
+  // Neutral navigation, independent of the red content-action palette.
+  static const navigationSurface = Color(0xFF292B2E);
+  static const navigationBorder = Color(0xFF3B3E42);
+  static const navigationIndicator = Color(0xFFEDEEF0);
+  static const navigationSelected = Color(0xFF202225);
+  static const navigationInactive = Color(0xFFBFC2C7);
   static const border = Color(0xFF333333);
 }

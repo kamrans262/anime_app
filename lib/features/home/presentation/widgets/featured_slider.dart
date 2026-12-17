@@ -14,9 +14,12 @@ class FeaturedSlider extends StatefulWidget {
   const FeaturedSlider({
     super.key,
     required this.seasons,
+    this.recent = const [],
     this.autoPlay = true,
   });
   final List<Season> seasons;
+  final List<Anime> recent;
+  int get count => seasons.isNotEmpty ? seasons.length : recent.length;
   final bool autoPlay;
   @override
   State<FeaturedSlider> createState() => _FeaturedSliderState();
@@ -49,8 +52,8 @@ class _FeaturedSliderState extends State<FeaturedSlider>
   @override
   void didUpdateWidget(covariant FeaturedSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.seasons.length != oldWidget.seasons.length &&
-        _index >= widget.seasons.length) {
+    if (widget.count != oldWidget.count &&
+        _index >= widget.count) {
       _index = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _controller.hasClients) _controller.jumpToPage(0);
@@ -70,7 +73,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
     if (!_foreground ||
         _paused ||
         !widget.autoPlay ||
-        widget.seasons.length < 2 ||
+        widget.count < 2 ||
         MediaQuery.disableAnimationsOf(context) ||
         !TickerMode.valuesOf(context).enabled) {
       return;
@@ -88,13 +91,13 @@ class _FeaturedSliderState extends State<FeaturedSlider>
           top >= 0 &&
           top + render.size.height <= MediaQuery.sizeOf(context).height;
       if (visible && !_controller.position.isScrollingNotifier.value) {
-        _move((_index + 1) % widget.seasons.length);
+        _move((_index + 1) % widget.count);
       }
     });
   }
 
   void _move(int next) {
-    if (!_controller.hasClients || widget.seasons.isEmpty) return;
+    if (!_controller.hasClients || widget.count == 0) return;
     final duration = AppMotion.of(context, AppMotion.cinematic);
     if (duration == Duration.zero) {
       _controller.jumpToPage(next);
@@ -117,7 +120,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
 
   @override
   Widget build(BuildContext context) {
-    if (widget.seasons.isEmpty) return const SizedBox.shrink();
+    if (widget.count == 0) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context)
@@ -135,37 +138,37 @@ class _FeaturedSliderState extends State<FeaturedSlider>
               height: height,
               child: PageView.builder(
                 controller: _controller,
-                itemCount: widget.seasons.length,
+                itemCount: widget.count,
                 onPageChanged: (value) {
                   setState(() => _index = value);
                   _restart();
                 },
                 itemBuilder: (context, index) =>
-                    _FeaturedSlide(season: widget.seasons[index], wide: wide),
+                    _FeaturedSlide(season: widget.seasons.isEmpty ? null : widget.seasons[index], anime: widget.seasons.isEmpty ? widget.recent[index] : null, wide: wide),
               ),
             ),
-            if (widget.seasons.length > 1)
+            if (widget.count > 1)
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
                     tooltip: 'Previous featured anime',
                     onPressed: () => _move(
-                      (_index - 1 + widget.seasons.length) %
-                          widget.seasons.length,
+                      (_index - 1 + widget.count) %
+                          widget.count,
                     ),
                     icon: const Icon(Icons.chevron_left),
                   ),
                   Flexible(
                     child: Text(
-                      '${_index + 1} / ${widget.seasons.length}',
+                      '${_index + 1} / ${widget.count}',
                       textAlign: TextAlign.center,
                     ),
                   ),
                   IconButton(
                     tooltip: 'Next featured anime',
                     onPressed: () =>
-                        _move((_index + 1) % widget.seasons.length),
+                        _move((_index + 1) % widget.count),
                     icon: const Icon(Icons.chevron_right),
                   ),
                   if (widget.autoPlay &&
@@ -188,13 +191,14 @@ class _FeaturedSliderState extends State<FeaturedSlider>
 }
 
 class _FeaturedSlide extends StatelessWidget {
-  const _FeaturedSlide({required this.season, required this.wide});
-  final Season season;
+  const _FeaturedSlide({required this.season, required this.anime, required this.wide});
+  final Season? season;
+  final Anime? anime;
   final bool wide;
   @override
   Widget build(BuildContext context) {
     final artwork = AppImage(
-      url: season.bannerUrl ?? season.posterUrl,
+      url: season?.bannerUrl?.isNotEmpty == true ? season!.bannerUrl : season?.posterUrl ?? anime?.posterUrl,
       aspectRatio: AppSizes.videoRatio,
     );
     final copy = Padding(
@@ -204,13 +208,13 @@ class _FeaturedSlide extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'FEATURED',
+            season == null ? 'RECENTLY ADDED' : 'FEATURED',
             style: Theme.of(context).textTheme.labelMedium
                 ?.copyWith(color: AppColors.gold),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            season.title,
+            season?.title ?? anime!.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.headlineSmall,
@@ -223,14 +227,14 @@ class _FeaturedSlide extends StatelessWidget {
               AppButton(
                 label: 'View details',
                 icon: const Icon(Icons.info_outline, size: 18),
-                onPressed: () => context.push(AppRoutes.anime(season.animeId)),
+                onPressed: () => context.push(AppRoutes.anime(season?.animeId ?? anime!.id)),
               ),
-              if (season.latestEpisodeId != null)
+              if (season?.latestEpisodeId != null)
                 AppButton(
                   label: 'Latest episode',
                   variant: AppButtonVariant.secondary,
                   onPressed: () =>
-                      context.push(AppRoutes.episode(season.latestEpisodeId!)),
+                      context.push(AppRoutes.episode(season!.latestEpisodeId!)),
                 ),
             ],
           ),
