@@ -38,6 +38,19 @@ abstract final class AppRoutes {
     return home;
   }
 
+  /// Custom-scheme links are navigation-only, never a credential transport.
+  static String platformDestination(Uri uri) {
+    if (uri.scheme != 'donghua4all' ||
+        uri.host != 'app' ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasPort ||
+        uri.hasQuery ||
+        uri.hasFragment) {
+      return home;
+    }
+    return safeDestination(uri.path);
+  }
+
   static String loginFor(String destination) => Uri(
     path: signIn,
     queryParameters: {'next': safeDestination(destination)},

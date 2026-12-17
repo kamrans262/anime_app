@@ -32,6 +32,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: refresh,
     redirect: (context, state) {
+      if (state.uri.hasScheme || state.uri.hasAuthority) {
+        return AppRoutes.platformDestination(state.uri);
+      }
       final path = state.uri.path;
       final starting = ref.read(startupProvider).isLoading;
       final member = ref.read(memberScopeProvider);

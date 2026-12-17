@@ -9,7 +9,7 @@ class AppDestination {
   final BrandGlyph glyph;
 }
 
-class AdaptiveNavigation extends StatelessWidget {
+class AdaptiveNavigation extends StatefulWidget {
   const AdaptiveNavigation({
     super.key,
     required this.destinations,
@@ -23,6 +23,13 @@ class AdaptiveNavigation extends StatelessWidget {
   final Widget child;
 
   @override
+  State<AdaptiveNavigation> createState() => _AdaptiveNavigationState();
+}
+
+class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
+  final _contentKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       if (AppBreakpoints.useRail(constraints.maxWidth)) {
@@ -30,11 +37,11 @@ class AdaptiveNavigation extends StatelessWidget {
           children: [
             NavigationRail(
               scrollable: true,
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onSelected,
+              selectedIndex: widget.selectedIndex,
+              onDestinationSelected: widget.onSelected,
               labelType: NavigationRailLabelType.all,
               destinations: [
-                for (final d in destinations)
+                for (final d in widget.destinations)
                   NavigationRailDestination(
                     icon: BrandIcon(d.glyph),
                     label: Text(d.label),
@@ -42,18 +49,18 @@ class AdaptiveNavigation extends StatelessWidget {
               ],
             ),
             const VerticalDivider(width: 1),
-            Expanded(child: child),
+            Expanded(child: KeyedSubtree(key: _contentKey, child: widget.child)),
           ],
         );
       }
       return Column(
         children: [
-          Expanded(child: child),
+          Expanded(child: KeyedSubtree(key: _contentKey, child: widget.child)),
           NavigationBar(
-            selectedIndex: selectedIndex,
-            onDestinationSelected: onSelected,
+            selectedIndex: widget.selectedIndex,
+            onDestinationSelected: widget.onSelected,
             destinations: [
-              for (final d in destinations)
+              for (final d in widget.destinations)
                 NavigationDestination(icon: BrandIcon(d.glyph), label: d.label),
             ],
           ),
