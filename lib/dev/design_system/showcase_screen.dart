@@ -17,6 +17,7 @@ import '../../shared/widgets/indicators/app_badge.dart';
 import '../../shared/widgets/inputs/app_text_field.dart';
 import '../../shared/widgets/layout/section_header.dart';
 import '../../shared/widgets/states/app_skeleton.dart';
+import '../../shared/widgets/states/app_skeleton_pulse.dart';
 import '../../shared/widgets/states/app_state_view.dart';
 
 class DesignSystemShowcase extends StatefulWidget {
@@ -121,7 +122,7 @@ class _DesignSystemShowcaseState extends State<DesignSystemShowcase> {
               const EpisodeCard(title: 'Episode preview', subtitle: 'Component sample', progress: 0.4),
               const SeasonCard(title: 'Season preview', subtitle: 'Component sample'),
               const SectionHeader(title: 'Poster skeletons'),
-              const Row(
+              const AppSkeletonPulse(child: Row(
                 children: [
                   Expanded(child: AppSkeleton()),
                   SizedBox(width: AppSpacing.md),
@@ -129,7 +130,7 @@ class _DesignSystemShowcaseState extends State<DesignSystemShowcase> {
                   SizedBox(width: AppSpacing.md),
                   Expanded(child: AppSkeleton()),
                 ],
-              ),
+              )),
             ],
     ),
   );

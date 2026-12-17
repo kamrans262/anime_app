@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../animations/app_press_effect.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, text, destructive }
 
@@ -67,7 +68,10 @@ class AppButton extends StatelessWidget {
     };
     return Semantics(
       liveRegion: isLoading,
-      child: fullWidth ? SizedBox(width: double.infinity, child: button) : button,
+      child: AppPressEffect(
+        enabled: action != null,
+        child: fullWidth ? SizedBox(width: double.infinity, child: button) : button,
+      ),
     );
   }
 }
