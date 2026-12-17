@@ -13,7 +13,8 @@ import '../../features/home/presentation/latest_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
-import '../../features/schedule/presentation/schedule_screen.dart';
+import '../../features/library/presentation/saved_screen.dart';
+import '../../features/player/presentation/play_anime_screen.dart';
 import '../../features/splash/application/startup_provider.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../shared/widgets/buttons/app_button.dart';
@@ -46,6 +47,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.safeDestination(state.uri.queryParameters['next']);
       }
       if (path == '/') return AppRoutes.home;
+      if (path == AppRoutes.schedule) return AppRoutes.latest;
+      if (path == AppRoutes.library) return AppRoutes.saved;
       if (path == AppRoutes.notifications && member == null) {
         return AppRoutes.loginFor(path);
       }
@@ -80,16 +83,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.schedule,
-                builder: (_, _) => const ScheduleScreen(),
+                path: AppRoutes.latest,
+                builder: (_, _) => const LatestScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoutes.library,
-                builder: (_, _) => const LibraryScreen(),
+                path: AppRoutes.saved,
+                builder: (_, _) => const SavedScreen(),
               ),
             ],
           ),
@@ -103,7 +106,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: AppRoutes.latest, builder: (_, _) => const LatestScreen()),
+      GoRoute(path: AppRoutes.accountLibrary, builder: (_, _) => const LibraryScreen()),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (_, state) => SignInScreen(
@@ -122,7 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           return id == null || id <= 0
               ? const UnknownRouteScreen()
-              : AnimeRouteScreen(id: id);
+              : PlayAnimeScreen(id: id);
         },
       ),
       GoRoute(

@@ -16,8 +16,8 @@ class AppShell extends ConsumerWidget {
   static const destinations = [
     AppDestination('Home', BrandGlyph.home),
     AppDestination('Explore', BrandGlyph.explore),
-    AppDestination('Schedule', BrandGlyph.schedule),
-    AppDestination('Library', BrandGlyph.library),
+    AppDestination('Latest', BrandGlyph.latest),
+    AppDestination('Saved', BrandGlyph.library),
     AppDestination('Profile', BrandGlyph.profile),
   ];
 

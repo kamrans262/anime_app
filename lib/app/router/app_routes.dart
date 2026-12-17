@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   static const explore = '/explore';
   static const schedule = '/schedule';
   static const library = '/library';
+  static const saved = '/saved';
+  static const accountLibrary = '/account-library';
   static const profile = '/profile';
   static const notifications = '/notifications';
   static const signIn = '/sign-in';
@@ -29,6 +31,8 @@ abstract final class AppRoutes {
       explore,
       schedule,
       library,
+      saved,
+      accountLibrary,
       profile,
       notifications,
     }.contains(uri.path)) {

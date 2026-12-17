@@ -12,7 +12,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('RECENTLY ADDED'), findsOneWidget);
     expect(find.text('New release'), findsOneWidget);
-    expect(find.text('View details'), findsOneWidget);
+    expect(find.text('Watch now'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

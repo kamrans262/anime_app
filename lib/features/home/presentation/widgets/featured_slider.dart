@@ -78,7 +78,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
         !TickerMode.valuesOf(context).enabled) {
       return;
     }
-    _timer = Timer.periodic(const Duration(seconds: 7), (_) {
+    _timer = Timer.periodic(const Duration(seconds: 6), (_) {
       if (!mounted ||
           !_controller.hasClients ||
           ModalRoute.of(context)?.isCurrent == false) {
@@ -89,7 +89,7 @@ class _FeaturedSliderState extends State<FeaturedSlider>
       final top = render.localToGlobal(Offset.zero).dy;
       final visible =
           top >= 0 &&
-          top + render.size.height <= MediaQuery.sizeOf(context).height;
+          top + render.size.height * 0.8 <= MediaQuery.sizeOf(context).height;
       if (visible && !_controller.position.isScrollingNotifier.value) {
         _move((_index + 1) % widget.count);
       }
@@ -127,10 +127,8 @@ class _FeaturedSliderState extends State<FeaturedSlider>
             .scale(1)
             .clamp(1.0, 3.0)
             .toDouble();
-        final wide = constraints.maxWidth >= 600 && scale <= 1.3;
-        final height = wide
-            ? 360.0
-            : constraints.maxWidth / AppSizes.videoRatio + 174 * scale;
+        final wide = constraints.maxWidth >= 600;
+        final height = wide ? 360.0 + 40 * (scale - 1) : (constraints.maxWidth * 1.04).clamp(280.0, 430.0).toDouble() + 82 * (scale - 1);
         return Column(
           children: [
             SizedBox(
@@ -143,8 +141,22 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                   setState(() => _index = value);
                   _restart();
                 },
-                itemBuilder: (context, index) =>
-                    _FeaturedSlide(season: widget.seasons.isEmpty ? null : widget.seasons[index], anime: widget.seasons.isEmpty ? widget.recent[index] : null, wide: wide),
+                itemBuilder: (context, index) => AnimatedBuilder(
+                  animation: _controller,
+                  child: _FeaturedSlide(
+                    season: widget.seasons.isEmpty ? null : widget.seasons[index],
+                    anime: widget.seasons.isEmpty ? widget.recent[index] : null,
+                  ),
+                  builder: (context, child) {
+                    if (MediaQuery.disableAnimationsOf(context)) return child!;
+                    final offset = (_controller.hasClients && _controller.position.haveDimensions ? _controller.page ?? _index.toDouble() : _index.toDouble()) - index;
+                    final distance = offset.abs().clamp(0.0, 1.0).toDouble();
+                    return Transform.scale(
+                      scale: 1 - distance * 0.055,
+                      child: Opacity(opacity: 1 - distance * 0.22, child: child),
+                    );
+                  },
+                ),
               ),
             ),
             if (widget.count > 1)
@@ -160,9 +172,27 @@ class _FeaturedSliderState extends State<FeaturedSlider>
                     icon: const Icon(Icons.chevron_left),
                   ),
                   Flexible(
-                    child: Text(
-                      '${_index + 1} / ${widget.count}',
-                      textAlign: TextAlign.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Wrap(
+                          spacing: 5,
+                          children: [
+                            for (var i = 0; i < widget.count; i++)
+                              AnimatedContainer(
+                                duration: AppMotion.of(context, AppMotion.standard),
+                                width: i == _index ? 24 : 6,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: i == _index ? AppColors.highlight : AppColors.muted,
+                                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text('${_index + 1} / ${widget.count}', style: Theme.of(context).textTheme.labelSmall),
+                      ],
                     ),
                   ),
                   IconButton(
@@ -191,94 +221,70 @@ class _FeaturedSliderState extends State<FeaturedSlider>
 }
 
 class _FeaturedSlide extends StatelessWidget {
-  const _FeaturedSlide({required this.season, required this.anime, required this.wide});
+  const _FeaturedSlide({required this.season, required this.anime});
   final Season? season;
   final Anime? anime;
-  final bool wide;
   @override
   Widget build(BuildContext context) {
-    final artwork = AppImage(
-      url: season?.bannerUrl?.isNotEmpty == true ? season!.bannerUrl : season?.posterUrl ?? anime?.posterUrl,
-      aspectRatio: AppSizes.videoRatio,
-    );
-    final copy = Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+    final title = season?.title ?? anime!.title;
+    final destination = season?.latestEpisodeId != null
+        ? AppRoutes.episode(season!.latestEpisodeId!)
+        : AppRoutes.anime(season?.animeId ?? anime!.id);
+    final artwork = season?.bannerUrl?.isNotEmpty == true
+        ? season!.bannerUrl
+        : season?.posterUrl ?? anime?.posterUrl;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Text(
-            season == null ? 'RECENTLY ADDED' : 'FEATURED',
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: AppColors.gold),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            season?.title ?? anime!.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              AppButton(
-                label: 'View details',
-                icon: const Icon(Icons.info_outline, size: 18),
-                onPressed: () => context.push(AppRoutes.anime(season?.animeId ?? anime!.id)),
+          AppImage(url: artwork, aspectRatio: AppSizes.videoRatio),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.0, 0.30, 0.72, 1.0],
+                colors: [Color(0x22111111), Color(0x00111111), Color(0xC4111111), Color(0xFF111111)],
               ),
-              if (season?.latestEpisodeId != null)
-                AppButton(
-                  label: 'Latest episode',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () =>
-                      context.push(AppRoutes.episode(season!.latestEpisodeId!)),
+            ),
+          ),
+          Positioned(
+            top: 14,
+            left: 14,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(AppRadius.pill)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                child: Text(season == null ? 'RECENTLY ADDED' : 'FEATURED', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white, height: 1.08, shadows: const [Shadow(blurRadius: 12, color: Colors.black)])),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(season == null ? (anime?.status ?? '') : 'S${season!.number}  •  ${season!.status}', maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white70)),
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: 'Watch now',
+                      icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                      onPressed: () => context.push(destination),
+                    ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ],
-      ),
-    );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: ColoredBox(
-        color: AppColors.surface,
-        child: wide
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  artwork,
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [
-                          Color(0xF5111111),
-                          Color(0xB0111111),
-                          Color(0x00111111),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.bottomLeft,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 480),
-                      child: copy,
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  artwork,
-                  Expanded(child: SingleChildScrollView(child: copy)),
-                ],
-              ),
       ),
     );
   }

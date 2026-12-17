@@ -1,4 +1,6 @@
 import 'package:anime_app/core/cache/cached_query.dart';
+import 'package:anime_app/features/library/application/local_saved.dart';
+import '../fixtures/memory_saved_store.dart';
 import 'package:anime_app/core/network/json_contract.dart' as api;
 import 'package:anime_app/core/theme/app_theme.dart';
 import 'package:anime_app/features/auth/application/auth_controller.dart';
@@ -26,6 +28,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         memberScopeProvider.overrideWithValue(null),
+        savedStoreProvider.overrideWith((ref) async => MemorySavedStore()),
         episodeProvider(1).overrideWith((ref) async => const CachedValue(episode, stale: false, fromCache: false)),
         animeDetailsProvider(1).overrideWith((ref) async => const CachedValue(Anime(id: 1, title: 'Fixture anime', slug: 'fixture', status: 'ongoing'), stale: false, fromCache: false)),
         seasonsProvider(1).overrideWith((ref) async => const CachedValue(<Season>[season, other], stale: false, fromCache: false)),

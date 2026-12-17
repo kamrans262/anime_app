@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router/app_routes.dart';
 import '../../../core/network/api_failure.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/buttons/app_button.dart';
@@ -16,7 +14,7 @@ import '../../../shared/widgets/states/saved_content_notice.dart';
 import '../../../shared/widgets/states/app_skeleton.dart';
 import '../../catalog/application/catalog_pagination.dart';
 import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/widgets/anime_card.dart';
+import '../../catalog/presentation/widgets/playable_anime_card.dart';
 import 'widgets/catalog_filters.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -132,15 +130,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       captionHeight: 64,
                       itemBuilder: (context, index) {
                         final anime = result.items[index];
-                        return AnimeCard(
-                          title: anime.title,
-                          subtitle: [
-                            anime.status,
-                            if (anime.year != null) '${anime.year}',
-                          ].join(' · '),
-                          posterUrl: anime.posterUrl,
-                          onTap: () => context.push(AppRoutes.anime(anime.id)),
-                        );
+                        return PlayableAnimeCard(anime: anime, subtitle: [anime.status, if (anime.year != null) '${anime.year}'].join(' · '));
                       },
                     )
                   else if (page.isLoading)

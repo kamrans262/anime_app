@@ -6,7 +6,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/cache/cached_query.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../shared/widgets/feedback/app_feedback.dart';
-import '../../../shared/widgets/layout/content_rail.dart';
+import '../../../shared/widgets/layout/two_column_grid.dart';
 import '../../../shared/widgets/layout/section_header.dart';
 import '../../../shared/widgets/layout/tab_content.dart';
 import '../../../shared/widgets/states/async_content.dart';
@@ -17,7 +17,8 @@ import '../../../shared/widgets/states/app_skeleton_pulse.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/widgets/anime_card.dart';
+import '../../catalog/presentation/widgets/playable_anime_card.dart';
+import '../../catalog/presentation/widgets/latest_episode_card.dart';
 import '../../catalog/presentation/widgets/episode_card.dart';
 import '../../library/application/library_providers.dart';
 import 'widgets/featured_slider.dart';
@@ -85,10 +86,6 @@ class _HomeContent extends ConsumerWidget {
         : ref.watch(historyProvider)?.asData?.value;
     final resume =
         history?.items.where((item) => !item.completed).take(6).toList() ?? [];
-    final scale = MediaQuery.textScalerOf(context)
-        .scale(1)
-        .clamp(1.0, 3.0)
-        .toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -98,8 +95,8 @@ class _HomeContent extends ConsumerWidget {
         if (resume.isNotEmpty) ...[
           SectionHeader(
             title: 'Continue watching',
-            actionLabel: 'Library',
-            onAction: () => context.go(AppRoutes.library),
+            actionLabel: 'History',
+            onAction: () => context.push(AppRoutes.accountLibrary),
           ),
           for (final item in resume)
             EpisodeCard(
@@ -113,14 +110,14 @@ class _HomeContent extends ConsumerWidget {
         SectionHeader(
           title: 'Latest episodes',
           actionLabel: 'See all',
-          onAction: () => context.push(AppRoutes.latest),
+          onAction: () => context.go(AppRoutes.latest),
         ),
-        for (final episode in data.latest.take(6))
-          EpisodeCard(
-            title: episode.title,
-            subtitle: 'Episode ${episode.number}',
-            imageUrl: episode.thumbnailUrl,
-            onTap: () => context.push(AppRoutes.episode(episode.id)),
+        if (data.latest.isNotEmpty)
+          TwoColumnGrid(
+            aspectRatio: AppSizes.videoRatio,
+            captionHeight: 58,
+            itemCount: data.latest.take(6).length,
+            itemBuilder: (_, index) => LatestEpisodeCard(episode: data.latest[index]),
           ),
         if (data.latest.isEmpty)
           const AppStateView(
@@ -133,19 +130,9 @@ class _HomeContent extends ConsumerWidget {
           onAction: () => context.go(AppRoutes.explore),
         ),
         if (data.recent.isNotEmpty)
-          ContentRail(
+          TwoColumnGrid(
             itemCount: data.recent.length,
-            itemWidth: 140,
-            height: 210.0 + 64 * scale,
-            itemBuilder: (context, index) {
-              final anime = data.recent[index];
-              return AnimeCard(
-                title: anime.title,
-                posterUrl: anime.posterUrl,
-                subtitle: anime.status,
-                onTap: () => context.push(AppRoutes.anime(anime.id)),
-              );
-            },
+            itemBuilder: (_, index) => PlayableAnimeCard(anime: data.recent[index]),
           )
         else
           const AppStateView(

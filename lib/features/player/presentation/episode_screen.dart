@@ -9,9 +9,11 @@ import '../../../shared/widgets/layout/app_scaffold.dart';
 import '../../../shared/widgets/states/app_state_view.dart';
 import '../../../shared/widgets/states/async_content.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../anime_details/presentation/widgets/anime_member_controls.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/widgets/anime_card.dart';
+import '../../catalog/presentation/widgets/playable_anime_card.dart';
+import '../../library/presentation/widgets/local_save_button.dart';
 import '../application/watch_catalog.dart';
 import '../domain/player_policy.dart';
 import 'widgets/episode_picker.dart';
@@ -80,7 +82,7 @@ class _EpisodeContent extends ConsumerWidget {
               : _SourceSelection(sources: sources, thumbnail: episode.thumbnailUrl),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(anime?.title ?? episode.title, style: Theme.of(context).textTheme.headlineSmall),
+        Row(children: [Expanded(child: Text(anime?.title ?? episode.title, style: Theme.of(context).textTheme.headlineSmall)), if (anime != null) LocalSaveButton(anime: anime), if (ref.watch(memberScopeProvider) != null) IconButton(tooltip: 'Account anime options', icon: const Icon(Icons.more_vert), onPressed: () => showModalBottomSheet<void>(context: context, builder: (_) => SafeArea(child: Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: SingleChildScrollView(child: AnimeMemberControls(animeId: episode.animeId))))))]),
         const SizedBox(height: AppSpacing.md),
         EpisodePicker(episode: episode),
         const SizedBox(height: AppSpacing.xl),
@@ -189,12 +191,7 @@ class _RelatedAnime extends ConsumerWidget {
                 itemCount: related.items.length,
                 itemBuilder: (context, index) {
                   final item = related.items[index];
-                  return AnimeCard(
-                    title: item.title,
-                    posterUrl: item.posterUrl,
-                    subtitle: item.status,
-                    onTap: () => context.push(AppRoutes.anime(item.id)),
-                  );
+                  return PlayableAnimeCard(anime: item);
                 },
               );
             },

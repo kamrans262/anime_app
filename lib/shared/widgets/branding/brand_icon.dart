@@ -8,6 +8,7 @@ enum BrandGlyph {
   home,
   explore,
   schedule,
+  latest,
   library,
   profile,
   search,
@@ -31,7 +32,9 @@ class BrandIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
+  Widget build(BuildContext context) => glyph == BrandGlyph.latest
+      ? Icon(Icons.new_releases_outlined, size: size, color: color)
+      : SvgPicture.asset(
     AppAssets.icon(glyph.name),
     width: size,
     height: size,

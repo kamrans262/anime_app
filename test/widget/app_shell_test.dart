@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:anime_app/features/library/application/local_saved.dart';
+import '../fixtures/memory_saved_store.dart';
+
 import 'package:anime_app/shared/widgets/layout/adaptive_navigation.dart';
 
 import 'package:anime_app/app/app.dart';
@@ -99,6 +102,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           authProvider.overrideWith(GuestAuth.new),
+          savedStoreProvider.overrideWith((ref) async => MemorySavedStore()),
           homeProvider.overrideWith(
             (ref) async => const CachedValue(
               HomeFeed(featured: [], latest: [], recent: []),
@@ -122,9 +126,9 @@ void main() {
             ),
           ),
           notificationActionsProvider.overrideWith((ref) => null),
-          scheduleProvider.overrideWith(
-            (ref) async => const CachedValue<List<Season>>(
-              [],
+          latestPageProvider(1).overrideWith(
+            (ref) async => const CachedValue(
+              api.Page<Episode>(items: [], current: 1, last: 1, total: 0),
               stale: false,
               fromCache: false,
             ),
@@ -141,13 +145,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Latest episodes'), findsOneWidget);
       expect(find.byType(FloatingBottomNavigation), findsOneWidget);
-      await tester.tap(find.text('Schedule'));
+      await tester.tap(find.text('Saved'));
       await tester.pumpAndSettle();
-      expect(find.text('No scheduled releases'), findsOneWidget);
+      expect(find.text('No saved anime yet'), findsOneWidget);
+      expect(find.byType(SignInScreen), findsNothing);
+      await tester.tap(find.text('Latest'));
+      await tester.pumpAndSettle();
+      expect(find.text('No episodes yet'), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(840, 800));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.text('No scheduled releases'), findsOneWidget);
+      expect(find.text('No episodes yet'), findsOneWidget);
       await tester.tap(find.byTooltip('Notifications'));
       await tester.pumpAndSettle();
       expect(find.text('Email'), findsOneWidget);
