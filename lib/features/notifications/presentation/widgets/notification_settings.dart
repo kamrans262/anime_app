@@ -47,12 +47,18 @@ class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
       if (mounted && ref.read(memberScopeProvider) == scope) {
         ref.invalidate(pushRegistrationProvider(scope));
         if (!allowed) {
-          AppFeedback.showMessage(context, 'Allow notifications in your device settings.');
+          AppFeedback.showMessage(
+            context,
+            'Allow notifications in your device settings.',
+          );
         }
       }
     } catch (_) {
       if (mounted) {
-        AppFeedback.showMessage(context, 'Firebase setup is unavailable. Check your client configuration.');
+        AppFeedback.showMessage(
+          context,
+          'Firebase setup is unavailable. Check your client configuration.',
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -60,11 +66,15 @@ class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
   }
 
   String _status(PushStatus? status) => switch (status) {
-    PushStatus.registered => 'This device is registered for push notifications.',
-    PushStatus.serverDisabled => 'Device registered. Server push delivery is not enabled.',
-    PushStatus.permissionRequired => 'Device notification permission is required.',
+    PushStatus.registered =>
+      'This device is registered for push notifications.',
+    PushStatus.serverDisabled =>
+      'Device registered. Server push delivery is not enabled.',
+    PushStatus.permissionRequired =>
+      'Device notification permission is required.',
     PushStatus.failed => 'Unable to register this device. Retry setup.',
-    PushStatus.waiting => 'Waiting for device registration or Apple APNs token.',
+    PushStatus.waiting =>
+      'Waiting for device registration or Apple APNs token.',
     PushStatus.disabled => 'Push delivery is disabled for this account.',
     PushStatus.unavailable => 'Firebase client configuration is not enabled.',
     null => 'Checking device registration…',
@@ -76,7 +86,9 @@ class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
     final actions = ref.watch(notificationActionsProvider);
     if (value == null) return const SizedBox.shrink();
     final scope = ref.watch(memberScopeProvider);
-    final push = scope == null ? null : ref.watch(pushRegistrationProvider(scope)).asData?.value;
+    final push = scope == null
+        ? null
+        : ref.watch(pushRegistrationProvider(scope)).asData?.value;
     return AsyncContent(
       value: value,
       onRetry: () => actions?.refreshPreferences(),
@@ -110,9 +122,7 @@ class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
           ),
           SwitchListTile(
             title: const Text('Push preference'),
-            subtitle: const Text(
-              'Control push delivery for your account.',
-            ),
+            subtitle: const Text('Control push delivery for your account.'),
             value: settings.push,
             onChanged: _busy
                 ? null
@@ -124,9 +134,18 @@ class _NotificationSettingsState extends ConsumerState<NotificationSettings> {
                     ),
                   ),
           ),
-          ListTile(title: const Text('Device push status'), subtitle: Text(_status(push))),
-          if (settings.push && scope != null && FirebasePushClient.enabled && push != PushStatus.registered)
-            AppButton(label: 'Enable / retry device notifications', onPressed: _busy ? null : () => _enableDevice(scope)),
+          ListTile(
+            title: const Text('Device push status'),
+            subtitle: Text(_status(push)),
+          ),
+          if (settings.push &&
+              scope != null &&
+              FirebasePushClient.enabled &&
+              push != PushStatus.registered)
+            AppButton(
+              label: 'Enable / retry device notifications',
+              onPressed: _busy ? null : () => _enableDevice(scope),
+            ),
           if (_busy) const LinearProgressIndicator(),
         ],
       ),

@@ -68,7 +68,9 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
               color: AppColors.surface,
               elevation: 8,
               shadowColor: Colors.black54,
-              shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.border),
+              ),
               clipBehavior: Clip.antiAlias,
               child: NavigationBar(
                 height: 72,
@@ -80,7 +82,10 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
                 onDestinationSelected: widget.onSelected,
                 destinations: [
                   for (final d in widget.destinations)
-                    NavigationDestination(icon: BrandIcon(d.glyph), label: d.label),
+                    NavigationDestination(
+                      icon: BrandIcon(d.glyph),
+                      label: d.label,
+                    ),
                 ],
               ),
             ),

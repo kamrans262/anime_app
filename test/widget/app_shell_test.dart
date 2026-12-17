@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:anime_app/app/app.dart';
 import 'package:anime_app/features/library/application/library_providers.dart';
 import 'package:anime_app/features/auth/presentation/sign_in_screen.dart';
@@ -48,27 +49,45 @@ class SlowAuth extends AuthController {
 }
 
 void main() {
-  testWidgets('Home and rounded navigation appear before session restore completes', (tester) async {
-    final auth = SlowAuth();
-    final container = ProviderContainer(overrides: [
-      authProvider.overrideWith(() => auth),
-      homeProvider.overrideWith((ref) async => const CachedValue(HomeFeed(featured: [], latest: [], recent: []), stale: false, fromCache: false)),
-      cachedHomeProvider.overrideWith((ref) async => null),
-    ]);
-    addTearDown(container.dispose);
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const DonghuaApp()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(container.read(authProvider).isLoading, isTrue);
-    expect(find.text('Latest episodes'), findsOneWidget);
-    final bar = tester.widget<Material>(find.byKey(const ValueKey('floating-bottom-navigation')));
-    expect(bar.shape, isA<StadiumBorder>());
-    auth.pending.complete(null);
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'Home and rounded navigation appear before session restore completes',
+    (tester) async {
+      final auth = SlowAuth();
+      final container = ProviderContainer(
+        overrides: [
+          authProvider.overrideWith(() => auth),
+          homeProvider.overrideWith(
+            (ref) async => const CachedValue(
+              HomeFeed(featured: [], latest: [], recent: []),
+              stale: false,
+              fromCache: false,
+            ),
+          ),
+          cachedHomeProvider.overrideWith((ref) async => null),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const DonghuaApp(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(container.read(authProvider).isLoading, isTrue);
+      expect(find.text('Latest episodes'), findsOneWidget);
+      final bar = tester.widget<Material>(
+        find.byKey(const ValueKey('floating-bottom-navigation')),
+      );
+      expect(bar.shape, isA<StadiumBorder>());
+      auth.pending.complete(null);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'guest startup, adaptive navigation and protected notification route',

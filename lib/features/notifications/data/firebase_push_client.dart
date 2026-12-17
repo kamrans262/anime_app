@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 /// Optional client configuration: no Firebase initialization on ordinary launches.
 abstract final class FirebasePushClient {
   static const enabled = bool.fromEnvironment('ENABLE_PUSH');
-  static bool get supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  static bool get supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   static Future<FirebaseMessaging> messaging() async {
     if (!enabled || !supported) throw StateError('Push is not configured.');
@@ -28,7 +31,9 @@ abstract final class FirebasePushClient {
     if (!enabled || !supported || Firebase.apps.isEmpty) return;
     try {
       final client = FirebaseMessaging.instance;
-      await client.setAutoInitEnabled(false).timeout(const Duration(seconds: 3));
+      await client
+          .setAutoInitEnabled(false)
+          .timeout(const Duration(seconds: 3));
       await client.deleteToken().timeout(const Duration(seconds: 3));
     } catch (_) {
       // Server-side session revocation is the other delivery safeguard.
