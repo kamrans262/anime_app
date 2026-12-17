@@ -1,4 +1,6 @@
-import 'package:anime_app/app/app.dart';
+import 'package:anime_app/core/theme/app_theme.dart';
+import 'package:anime_app/features/diagnostics/presentation/foundation_screen.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:anime_app/features/diagnostics/application/health_provider.dart';
 import 'package:anime_app/features/diagnostics/data/api_health_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +15,7 @@ void main() {
             (ref) async => const ApiHealth(name: 'Donghua4All', version: 'v1'),
           ),
         ],
-        child: const DonghuaApp(),
+        child: MaterialApp(theme: AppTheme.dark, home: const FoundationScreen()),
       ),
     );
     await tester.pumpAndSettle();
@@ -29,7 +31,7 @@ void main() {
             (ref) async => throw const FormatException('Invalid response'),
           ),
         ],
-        child: const DonghuaApp(),
+        child: MaterialApp(theme: AppTheme.dark, home: const FoundationScreen()),
       ),
     );
     await tester.pumpAndSettle();

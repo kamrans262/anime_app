@@ -1,0 +1,9 @@
+# Phase 4 navigation and startup
+
+GoRouter 18.x uses Material UI and a single Riverpod-owned router. StatefulShellRoute.indexedStack gives Home, Explore, Schedule, Library and Profile independent navigator state. Shared adaptive navigation chooses a rail or bottom bar by width. Re-selecting the current tab resets its branch location.
+
+Startup waits for secure session restore for at most three seconds and never requires authentication or a live connection for public browsing. Notification routes require a verified session; sign-in returns to an allowlisted internal destination. Library and profile remain accessible to guests with sign-in actions. Numeric anime and episode routes render real API data previews. Invalid destinations receive an explicit recovery page. Debug diagnostics remain accessible through Profile.
+
+Home, Explore and Schedule have basic real-data entry views; the full visual design, filtering and schedule behavior are Phase 5. Full details and playback are Phase 6. The sign-in form and basic private previews are working foundations; full account registration/settings/library and notification UI are Phase 7. No external domain association or OS app-link verification is claimed; route handling is internal until native links are configured.
+
+No backend changes necessary. No APK upload; CI verifies builds only.

@@ -8,9 +8,9 @@ Flutter mobile frontend for the existing Donghua4All Laravel service.
 cd C:\laravel-projects\anime_app; git pull --ff-only origin main; flutter pub get; flutter run
 ```
 
-Flutter 3.50.3 and Dart ^3.13.3 are the CI toolchain. Use the committed dependency lockfile. The temporary foundation screen verifies the real public API status endpoint. Open **Open design system** in a debug build to preview the shared UI. Discovery, streaming, routing and personal features follow in later phases.
+Flutter 3.50.3 and Dart ^3.13.3 are the CI toolchain. Use the committed dependency lockfile. The app starts with the branded five-tab shell and basic real API content. Debug diagnostics and design system are accessible from Profile > Developer tools. Full discovery polish, streaming and personal features follow in later phases.
 
-CI checks formatting, dependency resolution, analyzer, all unit/widget/visual tests, and Android debug compilation. The Android APK is published as a workflow artifact. The visual baseline uses the pinned Linux CI renderer; exact pixels can differ on other host operating systems.
+CI checks formatting, dependency resolution, analyzer, all unit/widget/visual tests, and Android debug compilation. CI compiles Android and iOS for verification; it does not publish APKs. The visual baseline uses the pinned Linux CI renderer; exact pixels can differ on other host operating systems.
 
 ## Branding
 
