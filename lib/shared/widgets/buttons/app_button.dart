@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../animations/app_press_effect.dart';
@@ -37,14 +38,14 @@ class AppButton extends StatelessWidget {
           )
         else
           ?icon,
-        if (isLoading || icon != null)
-          const SizedBox(width: AppSpacing.sm),
+        if (isLoading || icon != null) const SizedBox(width: AppSpacing.sm),
         Flexible(child: Text(label, textAlign: TextAlign.center)),
       ],
     );
     final button = switch (variant) {
       AppButtonVariant.primary => FilledButton(
-        onPressed: action, child: content,
+        onPressed: action,
+        child: content,
       ),
       AppButtonVariant.secondary => FilledButton(
         onPressed: action,
@@ -55,11 +56,10 @@ class AppButton extends StatelessWidget {
         child: content,
       ),
       AppButtonVariant.outlined => OutlinedButton(
-        onPressed: action, child: content,
+        onPressed: action,
+        child: content,
       ),
-      AppButtonVariant.text => TextButton(
-        onPressed: action, child: content,
-      ),
+      AppButtonVariant.text => TextButton(onPressed: action, child: content),
       AppButtonVariant.destructive => FilledButton(
         onPressed: action,
         style: FilledButton.styleFrom(backgroundColor: AppColors.destructive),
@@ -70,7 +70,9 @@ class AppButton extends StatelessWidget {
       liveRegion: isLoading,
       child: AppPressEffect(
         enabled: action != null,
-        child: fullWidth ? SizedBox(width: double.infinity, child: button) : button,
+        child: fullWidth
+            ? SizedBox(width: double.infinity, child: button)
+            : button,
       ),
     );
   }

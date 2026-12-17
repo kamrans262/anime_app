@@ -8,11 +8,8 @@ final apiHealthServiceProvider = Provider<ApiHealthService>((ref) {
   return ApiHealthService(ref.watch(apiClientProvider));
 });
 
-final apiHealthProvider = FutureProvider.autoDispose<ApiHealth>(
-  (ref) async {
-    final cancelToken = CancelToken();
-    ref.onDispose(() => cancelToken.cancel());
-    return ref.watch(apiHealthServiceProvider).check(cancelToken: cancelToken);
-  },
-  retry: (retryCount, error) => null,
-);
+final apiHealthProvider = FutureProvider.autoDispose<ApiHealth>((ref) async {
+  final cancelToken = CancelToken();
+  ref.onDispose(() => cancelToken.cancel());
+  return ref.watch(apiHealthServiceProvider).check(cancelToken: cancelToken);
+}, retry: (retryCount, error) => null);

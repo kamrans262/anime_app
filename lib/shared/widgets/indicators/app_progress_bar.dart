@@ -4,7 +4,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 
 class AppProgressBar extends StatelessWidget {
-  const AppProgressBar({super.key, required this.progress, this.label = 'Progress'});
+  const AppProgressBar({
+    super.key,
+    required this.progress,
+    this.label = 'Progress',
+  });
 
   final double progress;
   final String label;

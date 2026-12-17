@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../buttons/app_button.dart';
 
@@ -29,12 +30,15 @@ abstract final class AppFeedback {
             ),
             AppButton(
               label: confirmLabel,
-              variant: destructive ? AppButtonVariant.destructive : AppButtonVariant.primary,
+              variant: destructive
+                  ? AppButtonVariant.destructive
+                  : AppButtonVariant.primary,
               onPressed: () => Navigator.pop(context, true),
             ),
           ],
         ),
-      ) ?? false;
+      ) ??
+      false;
 
   static Future<T?> sheet<T>(BuildContext context, Widget child) =>
       showModalBottomSheet<T>(
@@ -43,7 +47,9 @@ abstract final class AppFeedback {
         isScrollControlled: true,
         constraints: const BoxConstraints(maxWidth: AppSizes.formMax),
         builder: (context) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
           child: child,
         ),
       );

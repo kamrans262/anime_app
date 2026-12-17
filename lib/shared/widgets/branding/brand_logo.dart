@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/config/app_assets.dart';
 
 class BrandLogo extends StatelessWidget {
@@ -12,9 +13,7 @@ class BrandLogo extends StatelessWidget {
     width: width,
     fit: BoxFit.contain,
     semanticLabel: 'Donghua4All',
-    errorBuilder: (_, error, stack) => Text(
-      'Donghua4All',
-      style: Theme.of(context).textTheme.titleLarge,
-    ),
+    errorBuilder: (_, error, stack) =>
+        Text('Donghua4All', style: Theme.of(context).textTheme.titleLarge),
   );
 }

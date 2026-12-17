@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/responsive/app_breakpoints.dart';
 import '../branding/brand_icon.dart';
 
@@ -10,8 +11,11 @@ class AppDestination {
 
 class AdaptiveNavigation extends StatelessWidget {
   const AdaptiveNavigation({
-    super.key, required this.destinations, required this.selectedIndex,
-    required this.onSelected, required this.child,
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.child,
   });
   final List<AppDestination> destinations;
   final int selectedIndex;
@@ -31,7 +35,10 @@ class AdaptiveNavigation extends StatelessWidget {
               labelType: NavigationRailLabelType.all,
               destinations: [
                 for (final d in destinations)
-                  NavigationRailDestination(icon: BrandIcon(d.glyph), label: Text(d.label)),
+                  NavigationRailDestination(
+                    icon: BrandIcon(d.glyph),
+                    label: Text(d.label),
+                  ),
               ],
             ),
             const VerticalDivider(width: 1),

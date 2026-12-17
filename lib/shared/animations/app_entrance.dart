@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_tokens.dart';
 
 /// One-shot entrance. Reduced-motion settings bypass the effect entirely.

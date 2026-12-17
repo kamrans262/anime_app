@@ -6,7 +6,11 @@ abstract final class AppBreakpoints {
 
   static bool useRail(double width) => width >= medium;
 
-  static int columns(double width, {double minCardWidth = 140, double gap = 12}) {
+  static int columns(
+    double width, {
+    double minCardWidth = 140,
+    double gap = 12,
+  }) {
     assert(minCardWidth > 0 && gap >= 0);
     return ((width + gap) / (minCardWidth + gap)).floor().clamp(1, 7).toInt();
   }

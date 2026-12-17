@@ -9,8 +9,12 @@ import 'core/config/app_assets.dart';
 void bootstrap() {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['Outfit'], await rootBundle.loadString(AppAssets.outfitLicense));
-    yield LicenseEntryWithLineBreaks(['Inter'], await rootBundle.loadString(AppAssets.interLicense));
+    yield LicenseEntryWithLineBreaks([
+      'Outfit',
+    ], await rootBundle.loadString(AppAssets.outfitLicense));
+    yield LicenseEntryWithLineBreaks([
+      'Inter',
+    ], await rootBundle.loadString(AppAssets.interLicense));
   });
   runApp(const ProviderScope(child: DonghuaApp()));
 }

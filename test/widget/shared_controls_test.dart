@@ -10,13 +10,17 @@ void main() {
     final controller = TextEditingController(text: 'Donghua');
     addTearDown(controller.dispose);
     String? value;
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
-      home: Scaffold(body: AppSearchBar(
-        controller: controller,
-        onChanged: (query) => value = query,
-      )),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: Scaffold(
+          body: AppSearchBar(
+            controller: controller,
+            onChanged: (query) => value = query,
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.byTooltip('Clear search'));
     await tester.pump();
     expect(controller.text, isEmpty);
@@ -25,18 +29,30 @@ void main() {
 
   testWidgets('filter and progress use shared controls', (tester) async {
     bool? selected;
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.dark,
-      home: Scaffold(body: Column(children: [
-        AppFilterChip(label: 'Fantasy', selected: false,
-          onSelected: (value) => selected = value),
-        const AppProgressBar(progress: 2),
-      ])),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppFilterChip(
+                label: 'Fantasy',
+                selected: false,
+                onSelected: (value) => selected = value,
+              ),
+              const AppProgressBar(progress: 2),
+            ],
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('Fantasy'));
     expect(selected, isTrue);
-    expect(tester.widget<LinearProgressIndicator>(
-      find.byType(LinearProgressIndicator),
-    ).value, 1);
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .value,
+      1,
+    );
   });
 }

@@ -2,9 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
-    super.key, required this.label, this.controller, this.onChanged,
-    this.validator, this.leading, this.trailing, this.obscureText = false,
-    this.keyboardType, this.textInputAction, this.onSubmitted,
+    super.key,
+    required this.label,
+    this.controller,
+    this.onChanged,
+    this.validator,
+    this.leading,
+    this.trailing,
+    this.obscureText = false,
+    this.keyboardType,
+    this.textInputAction,
+    this.onSubmitted,
   });
   final String label;
   final TextEditingController? controller;
@@ -27,7 +35,9 @@ class AppTextField extends StatelessWidget {
     textInputAction: textInputAction,
     onFieldSubmitted: onSubmitted,
     decoration: InputDecoration(
-      labelText: label, prefixIcon: leading, suffixIcon: trailing,
+      labelText: label,
+      prefixIcon: leading,
+      suffixIcon: trailing,
     ),
   );
 }

@@ -27,19 +27,9 @@ jobs:
       - name: SDK information
         run: flutter --version
       - name: Resolve dependencies
-        run: flutter pub get
-      - name: Export resolved dependency lock and formatted sources for review
-        run: |
-          dart format lib test
-          for p in $(git diff --name-only -- lib test pubspec.lock); do
-            echo "PHASE2_FILE:$p:$(base64 -w0 "$p")"
-          done
-      - name: Initialize missing visual baseline
-        run: |
-          if [ ! -f test/widget/goldens/shared_controls.png ]; then
-            flutter test --update-goldens test/widget/design_system_golden_test.dart
-            echo "PHASE2_FILE:test/widget/goldens/shared_controls.png:$(base64 -w0 test/widget/goldens/shared_controls.png)"
-          fi
+        run: flutter pub get --enforce-lockfile
+      - name: Verify source formatting
+        run: dart format --output=none --set-exit-if-changed lib test
       - name: Static analysis
         run: flutter analyze
       - name: Unit and widget tests

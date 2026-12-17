@@ -8,20 +8,30 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     for (final width in [320.0, 840.0]) {
       await tester.binding.setSurfaceSize(Size(width, 480));
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(body: AdaptiveNavigation(
-          destinations: const [
-            AppDestination('Home', BrandGlyph.home),
-            AppDestination('Explore', BrandGlyph.explore),
-          ],
-          selectedIndex: 0,
-          onSelected: (_) {},
-          child: const Center(child: Text('Content')),
-        )),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AdaptiveNavigation(
+              destinations: const [
+                AppDestination('Home', BrandGlyph.home),
+                AppDestination('Explore', BrandGlyph.explore),
+              ],
+              selectedIndex: 0,
+              onSelected: (_) {},
+              child: const Center(child: Text('Content')),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.byType(NavigationRail), width >= 600 ? findsOneWidget : findsNothing);
-      expect(find.byType(NavigationBar), width < 600 ? findsOneWidget : findsNothing);
+      expect(
+        find.byType(NavigationRail),
+        width >= 600 ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byType(NavigationBar),
+        width < 600 ? findsOneWidget : findsNothing,
+      );
       expect(tester.takeException(), isNull);
     }
   });

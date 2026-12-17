@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../buttons/app_button.dart';
 
@@ -6,8 +7,12 @@ enum AppViewState { loading, empty, error, offline, guest }
 
 class AppStateView extends StatelessWidget {
   const AppStateView({
-    super.key, required this.state, required this.title, this.message,
-    this.actionLabel, this.onAction,
+    super.key,
+    required this.state,
+    required this.title,
+    this.message,
+    this.actionLabel,
+    this.onAction,
   });
   final AppViewState state;
   final String title;
@@ -38,7 +43,11 @@ class AppStateView extends StatelessWidget {
               color: Theme.of(context).colorScheme.primary,
             ),
           const SizedBox(height: AppSpacing.lg),
-          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           if (message != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(message!, textAlign: TextAlign.center),

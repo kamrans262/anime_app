@@ -42,14 +42,35 @@ abstract final class AppTypography {
   static const heading = 'Outfit';
   static const body = 'Inter';
   static TextTheme apply(TextTheme base) => base.copyWith(
-    displayLarge: base.displayLarge?.copyWith(fontFamily: heading, fontWeight: FontWeight.w800),
-    displayMedium: base.displayMedium?.copyWith(fontFamily: heading, fontWeight: FontWeight.w800),
-    headlineLarge: base.headlineLarge?.copyWith(fontFamily: heading, fontWeight: FontWeight.w700),
-    headlineMedium: base.headlineMedium?.copyWith(fontFamily: heading, fontWeight: FontWeight.w700),
-    displaySmall: base.displaySmall?.copyWith(fontFamily: heading, fontWeight: FontWeight.w800),
-    headlineSmall: base.headlineSmall?.copyWith(fontFamily: heading, fontWeight: FontWeight.w700),
+    displayLarge: base.displayLarge?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w800,
+    ),
+    displayMedium: base.displayMedium?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w800,
+    ),
+    headlineLarge: base.headlineLarge?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w700,
+    ),
+    headlineMedium: base.headlineMedium?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w700,
+    ),
+    displaySmall: base.displaySmall?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w800,
+    ),
+    headlineSmall: base.headlineSmall?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w700,
+    ),
     titleLarge: base.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    titleMedium: base.titleMedium?.copyWith(fontFamily: heading, fontWeight: FontWeight.w600),
+    titleMedium: base.titleMedium?.copyWith(
+      fontFamily: heading,
+      fontWeight: FontWeight.w600,
+    ),
     bodyMedium: base.bodyMedium?.copyWith(height: 1.5),
     labelLarge: base.labelLarge?.copyWith(fontWeight: FontWeight.w600),
   );

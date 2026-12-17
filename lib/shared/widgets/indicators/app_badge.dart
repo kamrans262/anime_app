@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 
@@ -14,10 +15,15 @@ class AppBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.small),
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: accent ? Colors.white : AppColors.text,
-      )),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelMedium
+            ?.copyWith(color: accent ? Colors.white : AppColors.text),
+      ),
     ),
   );
 }

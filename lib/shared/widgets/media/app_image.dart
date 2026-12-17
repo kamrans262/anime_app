@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../states/app_skeleton.dart';
 
 /// Central image surface. Persistent image caching is introduced in Phase 3.
 class AppImage extends StatelessWidget {
-  const AppImage({super.key, this.url, this.aspectRatio = AppSizes.posterRatio, this.semanticLabel});
+  const AppImage({
+    super.key,
+    this.url,
+    this.aspectRatio = AppSizes.posterRatio,
+    this.semanticLabel,
+  });
   final String? url;
   final double aspectRatio;
   final String? semanticLabel;
@@ -21,14 +27,17 @@ class AppImage extends StatelessWidget {
           if (uri == null || !uri.hasAuthority || uri.scheme != 'https') {
             return const _ImageFallback();
           }
-          final width = (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context)).ceil();
+          final width =
+              (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
+                  .ceil();
           return Image.network(
             uri.toString(),
             fit: BoxFit.cover,
             cacheWidth: width.clamp(1, 1600).toInt(),
             semanticLabel: semanticLabel,
             loadingBuilder: (context, child, progress) => progress == null
-                ? child : AppSkeleton(aspectRatio: aspectRatio),
+                ? child
+                : AppSkeleton(aspectRatio: aspectRatio),
             errorBuilder: (_, error, stack) => const _ImageFallback(),
           );
         },

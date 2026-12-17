@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/config/app_config.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../dev/design_system/showcase_screen.dart';
@@ -29,29 +30,48 @@ class FoundationScreen extends ConsumerWidget {
                 children: [
                   const BrandLogo(width: 240),
                   const SizedBox(height: AppSpacing.xl),
-                  Text('Application foundation', style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center),
+                  Text(
+                    'Application foundation',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: AppSpacing.lg),
                   health.when(
-                    data: (status) => Text('Connected to ${status.name} API ${status.version}',
-                      textAlign: TextAlign.center),
+                    data: (status) => Text(
+                      'Connected to ${status.name} API ${status.version}',
+                      textAlign: TextAlign.center,
+                    ),
                     error: (error, stack) => const AppStateView(
-                      state: AppViewState.error, title: 'Unable to connect',
+                      state: AppViewState.error,
+                      title: 'Unable to connect',
                       message: 'Check your connection and retry.',
                     ),
-                    loading: () => const AppStateView(state: AppViewState.loading, title: 'Checking API connection'),
+                    loading: () => const AppStateView(
+                      state: AppViewState.loading,
+                      title: 'Checking API connection',
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  AppButton(label: 'Check connection',
+                  AppButton(
+                    label: 'Check connection',
                     icon: const Icon(Icons.refresh),
                     fullWidth: true,
-                    onPressed: health.isLoading ? null : () => ref.invalidate(apiHealthProvider)),
+                    onPressed: health.isLoading
+                        ? null
+                        : () => ref.invalidate(apiHealthProvider),
+                  ),
                   if (kDebugMode) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    AppButton(label: 'Open design system', variant: AppButtonVariant.outlined,
-                      fullWidth: true, onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => const DesignSystemShowcase()),
-                      )),
+                    AppButton(
+                      label: 'Open design system',
+                      variant: AppButtonVariant.outlined,
+                      fullWidth: true,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const DesignSystemShowcase(),
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),

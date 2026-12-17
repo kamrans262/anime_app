@@ -4,11 +4,7 @@ import '../../core/theme/app_tokens.dart';
 
 /// Adds pointer feedback without taking ownership of the button's tap gesture.
 class AppPressEffect extends StatefulWidget {
-  const AppPressEffect({
-    super.key,
-    required this.child,
-    required this.enabled,
-  });
+  const AppPressEffect({super.key, required this.child, required this.enabled});
 
   final Widget child;
   final bool enabled;

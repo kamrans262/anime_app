@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../shared/widgets/media/app_image.dart';
 
@@ -17,11 +18,17 @@ class AnimeCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Center(child: AppImage(url: posterUrl, semanticLabel: title)),
+          child: Center(
+            child: AppImage(url: posterUrl, semanticLabel: title),
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
       ],
     ),
   );

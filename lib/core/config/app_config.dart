@@ -1,10 +1,8 @@
 enum AppEnvironment { development, staging, production }
 
 final class AppConfig {
-  AppConfig({
-    required this.environment,
-    required String baseUrl,
-  }) : apiBaseUrl = _validate(environment, baseUrl);
+  AppConfig({required this.environment, required String baseUrl})
+    : apiBaseUrl = _validate(environment, baseUrl);
 
   static const appName = 'Donghua4All';
   static const productionApi =
@@ -18,7 +16,9 @@ final class AppConfig {
     const url = String.fromEnvironment('API_BASE_URL');
     final environment = AppEnvironment.values.byName(name);
     if (environment != AppEnvironment.production && url.isEmpty) {
-      throw const FormatException('API_BASE_URL is required for non-production.');
+      throw const FormatException(
+        'API_BASE_URL is required for non-production.',
+      );
     }
     return AppConfig(
       environment: environment,
