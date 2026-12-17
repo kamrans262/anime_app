@@ -46,7 +46,7 @@ class NotificationsScreen extends ConsumerWidget {
             )
           : AsyncContent(
               value: inbox,
-              onRetry: () => ref.invalidate(inboxProvider),
+              onRetry: () => actions?.refreshInbox(),
               builder: (result) => Column(
                 children: [
                   if (result.page.items.isEmpty)

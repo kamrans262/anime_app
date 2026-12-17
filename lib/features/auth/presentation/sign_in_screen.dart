@@ -13,7 +13,8 @@ import '../../../shared/widgets/layout/app_scaffold.dart';
 import '../application/auth_controller.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, required this.returnTo});
+  final String returnTo;
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
 }
@@ -31,12 +32,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_form.currentState?.validate() != true) return;
     FocusScope.of(context).unfocus();
-    ref
+    await ref
         .read(authProvider.notifier)
         .login(email: _email.text, password: _password.text);
+    if (!mounted || ref.read(memberScopeProvider) == null) return;
+    final target = AppRoutes.safeDestination(widget.returnTo);
+    if (context.canPop()) {
+      context.pushReplacement(target);
+    } else {
+      context.go(target);
+    }
   }
 
   @override

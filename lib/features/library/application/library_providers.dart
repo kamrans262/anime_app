@@ -150,3 +150,9 @@ final class LibraryActions {
     _invalidateHistory();
   }
 }
+
+final bookmarkRefreshProvider = Provider.autoDispose<void Function()?>((ref) {
+  final scope = ref.watch(memberScopeProvider);
+  if (scope == null) return null;
+  return () => ref.invalidate(_bookmarks(scope));
+});

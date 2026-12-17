@@ -54,6 +54,8 @@ final class NotificationActions {
   );
   final NotificationRepository repository;
   final void Function() _refreshInbox, _refreshPreferences;
+  void refreshInbox() => _refreshInbox();
+
   Future<void> read(int id) async {
     await repository.read(id);
     _refreshInbox();

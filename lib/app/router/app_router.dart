@@ -106,7 +106,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
+      GoRoute(
+        path: AppRoutes.signIn,
+        builder: (_, state) => SignInScreen(
+          returnTo: AppRoutes.safeDestination(state.uri.queryParameters['next']),
+        ),
+      ),
       GoRoute(
         path: AppRoutes.notifications,
         builder: (_, _) => const NotificationsScreen(),

@@ -33,7 +33,7 @@ class LibraryScreen extends ConsumerWidget {
           else
             AsyncContent(
               value: bookmarks,
-              onRetry: () => ref.invalidate(bookmarksProvider),
+              onRetry: () => ref.read(bookmarkRefreshProvider)?.call(),
               builder: (page) => Column(
                 children: [
                   if (page.items.isEmpty)
