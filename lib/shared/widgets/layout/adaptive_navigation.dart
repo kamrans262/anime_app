@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/responsive/app_breakpoints.dart';
+import '../../../core/theme/app_colors.dart';
 import '../branding/brand_icon.dart';
 
 class AppDestination {
@@ -60,13 +61,29 @@ class _AdaptiveNavigationState extends State<AdaptiveNavigation> {
           Expanded(
             child: KeyedSubtree(key: _contentKey, child: widget.child),
           ),
-          NavigationBar(
-            selectedIndex: widget.selectedIndex,
-            onDestinationSelected: widget.onSelected,
-            destinations: [
-              for (final d in widget.destinations)
-                NavigationDestination(icon: BrandIcon(d.glyph), label: d.label),
-            ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+            child: Material(
+              key: const ValueKey('floating-bottom-navigation'),
+              color: AppColors.surface,
+              elevation: 8,
+              shadowColor: Colors.black54,
+              shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+              clipBehavior: Clip.antiAlias,
+              child: NavigationBar(
+                height: 72,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                indicatorColor: const Color(0xFF572323),
+                selectedIndex: widget.selectedIndex,
+                onDestinationSelected: widget.onSelected,
+                destinations: [
+                  for (final d in widget.destinations)
+                    NavigationDestination(icon: BrandIcon(d.glyph), label: d.label),
+                ],
+              ),
+            ),
           ),
         ],
       );

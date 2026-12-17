@@ -58,3 +58,10 @@ app.*.map.json
 **/key.properties
 **/local.properties
 phase1-audit.txt
+
+# Local Firebase client configuration and private server credentials
+/android/app/google-services.json
+/ios/Runner/GoogleService-Info.plist
+/lib/firebase_options.dart
+*.p8
+*service-account*.json

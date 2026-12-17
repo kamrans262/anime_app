@@ -39,11 +39,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final path = state.uri.path;
       final starting = ref.read(startupProvider).isLoading;
       final member = ref.read(memberScopeProvider);
-      if (starting && path != AppRoutes.startup) {
+      if (starting && path == AppRoutes.notifications) {
         return AppRoutes.startupFor(
-          path == AppRoutes.signIn
-              ? state.uri.queryParameters['next'] ?? AppRoutes.home
-              : path,
+          path,
         );
       }
       if (path == AppRoutes.startup && !starting) {

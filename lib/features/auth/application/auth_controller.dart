@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_failure.dart';
+import '../../notifications/data/firebase_push_client.dart';
 import '../data/auth_repository.dart';
 import '../data/session_storage.dart';
 import '../domain/member.dart';
@@ -93,6 +94,7 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     state = const AsyncLoading();
     try {
       await ref.read(sessionStorageProvider).clear();
+      await FirebasePushClient.disable();
       if (ref.mounted) state = const AsyncData(null);
     } catch (error, stack) {
       if (ref.mounted) state = AsyncError(error, stack);
@@ -108,6 +110,7 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     state = const AsyncLoading();
     try {
       await ref.read(sessionStorageProvider).clear();
+      await FirebasePushClient.disable();
       if (session != null) {
         try {
           await ref.read(authRepositoryProvider).logout(session.token);
