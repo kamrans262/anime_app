@@ -6,14 +6,38 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   const seasons = [
-    Season(id: 1, animeId: 1, animeTitle: 'First', number: 1, title: 'First featured title', status: 'ongoing', latestEpisodeId: 5),
-    Season(id: 2, animeId: 2, animeTitle: 'Second', number: 1, title: 'Second featured title', status: 'ongoing'),
+    Season(
+      id: 1,
+      animeId: 1,
+      animeTitle: 'First',
+      number: 1,
+      title: 'First featured title',
+      status: 'ongoing',
+      latestEpisodeId: 5,
+    ),
+    Season(
+      id: 2,
+      animeId: 2,
+      animeTitle: 'Second',
+      number: 1,
+      title: 'Second featured title',
+      status: 'ongoing',
+    ),
   ];
   for (final size in const [Size(320, 640), Size(840, 900)]) {
     testWidgets('featured slider navigates at $size', (tester) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.binding.setSurfaceSize(size);
-      await tester.pumpWidget(MaterialApp(theme: AppTheme.dark, home: const Scaffold(body: SingleChildScrollView(child: FeaturedSlider(seasons: seasons, autoPlay: false)))));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: FeaturedSlider(seasons: seasons, autoPlay: false),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('1 / 2'), findsOneWidget);
       await tester.ensureVisible(find.byTooltip('Next featured anime'));

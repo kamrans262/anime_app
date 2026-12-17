@@ -36,6 +36,7 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
     _active?.cancel();
     return _active = CancelToken();
   }
+
   @override
   Future<CatalogPageState> build() async {
     _generation++;

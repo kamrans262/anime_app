@@ -31,13 +31,17 @@ class AdaptiveSliverGrid extends StatelessWidget {
         mainAxisSpacing: AppSpacing.md,
         crossAxisSpacing: AppSpacing.md,
         childAspectRatio: aspectRatio,
-        mainAxisExtent: captionHeight == 0 ? null : _extent(context, constraints.crossAxisExtent),
+        mainAxisExtent: captionHeight == 0
+            ? null
+            : _extent(context, constraints.crossAxisExtent),
       ),
     ),
   );
   double _extent(BuildContext context, double width) {
     final count = AppBreakpoints.columns(width, minCardWidth: minCardWidth);
     final cardWidth = (width - (count - 1) * AppSpacing.md) / count;
-    return cardWidth / aspectRatio + captionHeight * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+    return cardWidth / aspectRatio +
+        captionHeight *
+            MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
   }
 }

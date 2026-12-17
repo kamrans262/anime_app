@@ -75,3 +75,22 @@ jobs:
           assert all(isinstance(home[k], list) for k in ('featured', 'latest', 'recent'))
           print('Public API status and home contract verified')
           PY
+          for endpoint in 'animes?per_page=2' genres schedule; do
+            name=${endpoint%%\?*}
+            curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/$endpoint" -o "$name.json"
+          done
+          python - <<'PY'
+          import json
+          def read(name):
+              with open(name + '.json') as f:
+                  return json.load(f)
+          anime = read('animes')
+          assert isinstance(anime['data'], list) and all(k in anime for k in ('current_page', 'last_page', 'total'))
+          assert all(all(k in x for k in ('id','title','slug','status')) for x in anime['data'])
+          genres = read('genres')['data']
+          assert isinstance(genres, list) and all(all(k in x for k in ('id','name','slug')) for x in genres)
+          schedule = read('schedule')['data']
+          assert isinstance(schedule, list)
+          assert all(all(k in x for k in ('id','anime_id','title','release_schedule')) for x in schedule)
+          print('Catalog, genres and weekly release contracts verified')
+          PY

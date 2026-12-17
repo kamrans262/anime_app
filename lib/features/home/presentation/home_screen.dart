@@ -47,13 +47,29 @@ class HomeScreen extends ConsumerWidget {
           }
         }
       },
-      child: value != null ? _HomeContent(feed: value) : live.isLoading
-          ? const AppSkeletonPulse(child: Column(children: [
-              AppSkeleton(aspectRatio: AppSizes.videoRatio),
-              SizedBox(height: AppSpacing.xl),
-              Row(children: [Expanded(child: AppSkeleton()), SizedBox(width: AppSpacing.md), Expanded(child: AppSkeleton())]),
-            ]))
-          : AsyncContent(value: live, builder: (feed) => _HomeContent(feed: feed), onRetry: () => ref.invalidate(homeProvider)),
+      child: value != null
+          ? _HomeContent(feed: value)
+          : live.isLoading
+          ? const AppSkeletonPulse(
+              child: Column(
+                children: [
+                  AppSkeleton(aspectRatio: AppSizes.videoRatio),
+                  SizedBox(height: AppSpacing.xl),
+                  Row(
+                    children: [
+                      Expanded(child: AppSkeleton()),
+                      SizedBox(width: AppSpacing.md),
+                      Expanded(child: AppSkeleton()),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          : AsyncContent(
+              value: live,
+              builder: (feed) => _HomeContent(feed: feed),
+              onRetry: () => ref.invalidate(homeProvider),
+            ),
     );
   }
 }
@@ -64,30 +80,77 @@ class _HomeContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = feed.value;
-    final history = ref.watch(memberScopeProvider) == null ? null : ref.watch(historyProvider)?.asData?.value;
-    final resume = history?.items.where((item) => !item.completed).take(6).toList() ?? [];
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0).toDouble();
+    final history = ref.watch(memberScopeProvider) == null
+        ? null
+        : ref.watch(historyProvider)?.asData?.value;
+    final resume =
+        history?.items.where((item) => !item.completed).take(6).toList() ?? [];
+    final scale = MediaQuery.textScalerOf(context)
+        .scale(1)
+        .clamp(1.0, 3.0)
+        .toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (feed.stale) const SavedContentNotice(),
         if (data.featured.isNotEmpty) FeaturedSlider(seasons: data.featured),
         if (resume.isNotEmpty) ...[
-          SectionHeader(title: 'Continue watching', actionLabel: 'Library', onAction: () => context.go(AppRoutes.library)),
+          SectionHeader(
+            title: 'Continue watching',
+            actionLabel: 'Library',
+            onAction: () => context.go(AppRoutes.library),
+          ),
           for (final item in resume)
-            EpisodeCard(title: item.animeTitle, subtitle: 'Episode ${item.episodeNumber}', imageUrl: item.thumbnailUrl, progress: item.progress, onTap: () => context.push(AppRoutes.episode(item.episodeId))),
+            EpisodeCard(
+              title: item.animeTitle,
+              subtitle: 'Episode ${item.episodeNumber}',
+              imageUrl: item.thumbnailUrl,
+              progress: item.progress,
+              onTap: () => context.push(AppRoutes.episode(item.episodeId)),
+            ),
         ],
-        SectionHeader(title: 'Latest episodes', actionLabel: 'See all', onAction: () => context.push(AppRoutes.latest)),
+        SectionHeader(
+          title: 'Latest episodes',
+          actionLabel: 'See all',
+          onAction: () => context.push(AppRoutes.latest),
+        ),
         for (final episode in data.latest.take(6))
-          EpisodeCard(title: episode.title, subtitle: 'Episode ${episode.number}', imageUrl: episode.thumbnailUrl, onTap: () => context.push(AppRoutes.episode(episode.id))),
-        if (data.latest.isEmpty) const AppStateView(state: AppViewState.empty, title: 'No episodes yet'),
-        SectionHeader(title: 'Recently added', actionLabel: 'Explore', onAction: () => context.go(AppRoutes.explore)),
+          EpisodeCard(
+            title: episode.title,
+            subtitle: 'Episode ${episode.number}',
+            imageUrl: episode.thumbnailUrl,
+            onTap: () => context.push(AppRoutes.episode(episode.id)),
+          ),
+        if (data.latest.isEmpty)
+          const AppStateView(
+            state: AppViewState.empty,
+            title: 'No episodes yet',
+          ),
+        SectionHeader(
+          title: 'Recently added',
+          actionLabel: 'Explore',
+          onAction: () => context.go(AppRoutes.explore),
+        ),
         if (data.recent.isNotEmpty)
-          ContentRail(itemCount: data.recent.length, itemWidth: 140, height: 210.0 + 64 * scale, itemBuilder: (context, index) {
-            final anime = data.recent[index];
-            return AnimeCard(title: anime.title, posterUrl: anime.posterUrl, subtitle: anime.status, onTap: () => context.push(AppRoutes.anime(anime.id)));
-          })
-        else const AppStateView(state: AppViewState.empty, title: 'No recent additions'),
+          ContentRail(
+            itemCount: data.recent.length,
+            itemWidth: 140,
+            height: 210.0 + 64 * scale,
+            itemBuilder: (context, index) {
+              final anime = data.recent[index];
+              return AnimeCard(
+                title: anime.title,
+                posterUrl: anime.posterUrl,
+                subtitle: anime.status,
+                onTap: () => context.push(AppRoutes.anime(anime.id)),
+              );
+            },
+          )
+        else
+          const AppStateView(
+            state: AppViewState.empty,
+            title: 'No recent additions',
+          ),
       ],
     );
   }

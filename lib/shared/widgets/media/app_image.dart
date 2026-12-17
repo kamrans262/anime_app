@@ -24,8 +24,11 @@ class AppImage extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final uri = Uri.tryParse(url ?? '');
-          if (uri == null || !uri.hasAuthority || uri.host.isEmpty ||
-              uri.userInfo.isNotEmpty || uri.scheme != 'https') {
+          if (uri == null ||
+              !uri.hasAuthority ||
+              uri.host.isEmpty ||
+              uri.userInfo.isNotEmpty ||
+              uri.scheme != 'https') {
             return const _ImageFallback();
           }
           final width =
