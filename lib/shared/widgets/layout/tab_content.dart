@@ -1,10 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import 'responsive_container.dart';
 
 /// Shell branches share the same margins and scroll-safe layout.
 class TabContent extends StatelessWidget {
-  const TabContent({super.key, required this.child, required this.storageKey, this.onRefresh});
+  const TabContent({
+    super.key,
+    required this.child,
+    required this.storageKey,
+    this.onRefresh,
+  });
   final Widget child;
   final String storageKey;
   final Future<void> Function()? onRefresh;
@@ -19,7 +25,9 @@ class TabContent extends StatelessWidget {
     );
     return SafeArea(
       top: false,
-      child: onRefresh == null ? scroll : RefreshIndicator(onRefresh: onRefresh!, child: scroll),
+      child: onRefresh == null
+          ? scroll
+          : RefreshIndicator(onRefresh: onRefresh!, child: scroll),
     );
   }
 }

@@ -5,7 +5,11 @@ import '../../../core/network/json_contract.dart';
 import '../../catalog/domain/catalog_models.dart';
 import '../domain/library_models.dart';
 
-final libraryRepositoryProvider = Provider.autoDispose.family<LibraryRepository, Object>((ref, scope) => LibraryRepository(ref.watch(memberGatewayProvider(scope))));
+final libraryRepositoryProvider = Provider.autoDispose
+    .family<LibraryRepository, Object>(
+      (ref, scope) =>
+          LibraryRepository(ref.watch(memberGatewayProvider(scope))),
+    );
 
 final class LibraryRepository {
   const LibraryRepository(this._api);

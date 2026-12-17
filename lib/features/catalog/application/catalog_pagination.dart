@@ -50,7 +50,15 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
     if (old == null) {
       state = const AsyncLoading();
     } else {
-      state = AsyncData(CatalogPageState(items: old.items, page: old.page, hasMore: old.hasMore, stale: old.stale, loadingMore: true));
+      state = AsyncData(
+        CatalogPageState(
+          items: old.items,
+          page: old.page,
+          hasMore: old.hasMore,
+          stale: old.stale,
+          loadingMore: true,
+        ),
+      );
     }
     final result = await AsyncValue.guard(
       () async => _state(
@@ -59,7 +67,17 @@ class CatalogPages extends AsyncNotifier<CatalogPageState> {
       ),
     );
     if (ref.mounted && generation == _generation) {
-      state = result.hasError && old != null ? AsyncData(CatalogPageState(items: old.items, page: old.page, hasMore: old.hasMore, stale: old.stale, moreError: result.error)) : result;
+      state = result.hasError && old != null
+          ? AsyncData(
+              CatalogPageState(
+                items: old.items,
+                page: old.page,
+                hasMore: old.hasMore,
+                stale: old.stale,
+                moreError: result.error,
+              ),
+            )
+          : result;
     }
   }
 

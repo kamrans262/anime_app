@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../features/auth/application/auth_controller.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/catalog/presentation/route_detail_screen.dart';
@@ -35,7 +36,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final starting = ref.read(startupProvider).isLoading;
       final member = ref.read(memberScopeProvider);
       if (starting && path != AppRoutes.startup) {
-        return AppRoutes.startupFor(path == AppRoutes.signIn ? state.uri.queryParameters['next'] ?? AppRoutes.home : path);
+        return AppRoutes.startupFor(
+          path == AppRoutes.signIn
+              ? state.uri.queryParameters['next'] ?? AppRoutes.home
+              : path,
+        );
       }
       if (path == AppRoutes.startup && !starting) {
         return AppRoutes.safeDestination(state.uri.queryParameters['next']);
@@ -53,30 +58,86 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
       GoRoute(path: AppRoutes.startup, builder: (_, _) => const SplashScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.home, builder: (_, _) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.explore, builder: (_, _) => const ExploreScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.schedule, builder: (_, _) => const ScheduleScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.library, builder: (_, _) => const LibraryScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (_, _) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.explore,
+                builder: (_, _) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.schedule,
+                builder: (_, _) => const ScheduleScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.library,
+                builder: (_, _) => const LibraryScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (_, _) => const ProfileScreen(),
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(path: AppRoutes.signIn, builder: (_, _) => const SignInScreen()),
-      GoRoute(path: AppRoutes.notifications, builder: (_, _) => const NotificationsScreen()),
-      GoRoute(path: '/anime/:id', builder: (context, state) {
-        final id = int.tryParse(state.pathParameters['id'] ?? '');
-        return id == null || id <= 0 ? const UnknownRouteScreen() : AnimeRouteScreen(id: id);
-      }),
-      GoRoute(path: '/episode/:id', builder: (context, state) {
-        final id = int.tryParse(state.pathParameters['id'] ?? '');
-        return id == null || id <= 0 ? const UnknownRouteScreen() : EpisodeRouteScreen(id: id);
-      }),
-      if (kDebugMode) GoRoute(path: AppRoutes.diagnostics, builder: (_, _) => const FoundationScreen()),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/anime/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          return id == null || id <= 0
+              ? const UnknownRouteScreen()
+              : AnimeRouteScreen(id: id);
+        },
+      ),
+      GoRoute(
+        path: '/episode/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          return id == null || id <= 0
+              ? const UnknownRouteScreen()
+              : EpisodeRouteScreen(id: id);
+        },
+      ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.diagnostics,
+          builder: (_, _) => const FoundationScreen(),
+        ),
     ],
     errorBuilder: (_, _) => const UnknownRouteScreen(),
   );
-  ref.onDispose(() { router.dispose(); refresh.dispose(); });
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });
 
@@ -85,9 +146,14 @@ class UnknownRouteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppScaffold(
     header: const AppHeader(title: 'Page unavailable'),
-    body: Column(children: [
-      const Text('This destination is unavailable.'),
-      AppButton(label: 'Back to Home', onPressed: () => context.go(AppRoutes.home)),
-    ]),
+    body: Column(
+      children: [
+        const Text('This destination is unavailable.'),
+        AppButton(
+          label: 'Back to Home',
+          onPressed: () => context.go(AppRoutes.home),
+        ),
+      ],
+    ),
   );
 }

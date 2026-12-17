@@ -111,7 +111,8 @@ final class CatalogRepository {
 
   Future<void> invalidateAnime(int id) => _cache.cache.remove('animes/$id|{}');
 
-  Future<CachedValue<HomeFeed>?> cachedHome() => _cache.peek('home|{}', const Duration(minutes: 2), HomeFeed.fromJson);
+  Future<CachedValue<HomeFeed>?> cachedHome() =>
+      _cache.peek('home|{}', const Duration(minutes: 2), HomeFeed.fromJson);
 
   // Never persist or reuse video source responses.
   Future<List<VideoSource>> sources(int id, {CancelToken? cancelToken}) async {

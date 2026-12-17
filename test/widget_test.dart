@@ -15,7 +15,10 @@ void main() {
             (ref) async => const ApiHealth(name: 'Donghua4All', version: 'v1'),
           ),
         ],
-        child: MaterialApp(theme: AppTheme.dark, home: const FoundationScreen()),
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: const FoundationScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -31,7 +34,10 @@ void main() {
             (ref) async => throw const FormatException('Invalid response'),
           ),
         ],
-        child: MaterialApp(theme: AppTheme.dark, home: const FoundationScreen()),
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          home: const FoundationScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

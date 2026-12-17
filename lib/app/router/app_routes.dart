@@ -15,13 +15,35 @@ abstract final class AppRoutes {
   /// Only known internal destinations may be used as return locations.
   static String safeDestination(String? raw) {
     final uri = Uri.tryParse(raw ?? '');
-    if (uri == null || uri.hasScheme || uri.hasAuthority || uri.hasFragment || uri.hasQuery) return home;
-    if ({home, explore, schedule, library, profile, notifications}.contains(uri.path)) return uri.path;
-    final match = RegExp(r'^/(anime|episode)/([1-9][0-9]*)$').firstMatch(uri.path);
+    if (uri == null ||
+        uri.hasScheme ||
+        uri.hasAuthority ||
+        uri.hasFragment ||
+        uri.hasQuery) {
+      return home;
+    }
+    if ({
+      home,
+      explore,
+      schedule,
+      library,
+      profile,
+      notifications,
+    }.contains(uri.path)) {
+      return uri.path;
+    }
+    final match = RegExp(r'^/(anime|episode)/([1-9][0-9]*)$')
+        .firstMatch(uri.path);
     if (match != null && int.tryParse(match.group(2)!) != null) return uri.path;
     return home;
   }
 
-  static String loginFor(String destination) => Uri(path: signIn, queryParameters: {'next': safeDestination(destination)}).toString();
-  static String startupFor(String destination) => Uri(path: startup, queryParameters: {'next': safeDestination(destination)}).toString();
+  static String loginFor(String destination) => Uri(
+    path: signIn,
+    queryParameters: {'next': safeDestination(destination)},
+  ).toString();
+  static String startupFor(String destination) => Uri(
+    path: startup,
+    queryParameters: {'next': safeDestination(destination)},
+  ).toString();
 }

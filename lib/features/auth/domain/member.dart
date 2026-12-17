@@ -34,8 +34,12 @@ final class MemberSession {
   final Member member;
   final Object scope;
   bool get expired => !expiresAt.isAfter(DateTime.now());
-  MemberSession withMember(Member value) =>
-      MemberSession(token: token, expiresAt: expiresAt, member: value, scope: scope);
+  MemberSession withMember(Member value) => MemberSession(
+    token: token,
+    expiresAt: expiresAt,
+    member: value,
+    scope: scope,
+  );
   factory MemberSession.fromJson(Json j) {
     if (j['token_type'] != 'Bearer') {
       throw const FormatException('Unsupported session type.');

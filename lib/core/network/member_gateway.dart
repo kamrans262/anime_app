@@ -7,25 +7,28 @@ import 'api_gateway.dart';
 import 'json_contract.dart';
 
 /// Scoped to the currently verified account. No private response is persisted.
-final memberGatewayProvider = Provider.autoDispose.family<MemberGateway, Object>((ref, scope) {
-  final current = ref.watch(memberScopeProvider);
-  final session = ref.read(authProvider).asData?.value;
-  if (session == null || current != scope || session.expired) {
-    throw const ApiFailure(FailureKind.unauthorized, 'Sign in first.');
-  }
-  final cancellation = CancelToken();
-  ref.onDispose(cancellation.cancel);
-  return MemberGateway(
-    ref.watch(apiGatewayProvider),
-    session.token,
-    cancellation,
-    () async {
-      if (ref.mounted) {
-        await ref.read(authProvider.notifier).expireIfCurrent(session.token);
+final memberGatewayProvider = Provider.autoDispose
+    .family<MemberGateway, Object>((ref, scope) {
+      final current = ref.watch(memberScopeProvider);
+      final session = ref.read(authProvider).asData?.value;
+      if (session == null || current != scope || session.expired) {
+        throw const ApiFailure(FailureKind.unauthorized, 'Sign in first.');
       }
-    },
-  );
-});
+      final cancellation = CancelToken();
+      ref.onDispose(cancellation.cancel);
+      return MemberGateway(
+        ref.watch(apiGatewayProvider),
+        session.token,
+        cancellation,
+        () async {
+          if (ref.mounted) {
+            await ref
+                .read(authProvider.notifier)
+                .expireIfCurrent(session.token);
+          }
+        },
+      );
+    });
 
 final class MemberGateway {
   const MemberGateway(this._api, this._token, this._cancel, this._expire);
