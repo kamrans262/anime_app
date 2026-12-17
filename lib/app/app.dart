@@ -1,0 +1,19 @@
+import 'package:flutter/material.dart';
+
+import '../core/config/app_config.dart';
+import '../core/theme/app_theme.dart';
+import '../features/diagnostics/presentation/foundation_screen.dart';
+
+class DonghuaApp extends StatelessWidget {
+  const DonghuaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: AppConfig.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark,
+      home: const FoundationScreen(),
+    );
+  }
+}
