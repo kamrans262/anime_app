@@ -4,10 +4,12 @@ import '../../auth/application/auth_controller.dart';
 import '../data/notification_repository.dart';
 import '../domain/notification_models.dart';
 
-final _inbox = FutureProvider.autoDispose.family<NotificationInbox, (Object, int)>(
-  (ref, key) => ref.watch(notificationRepositoryProvider(key.$1)).inbox(page: key.$2),
-  retry: (_, error) => null,
-);
+final _inbox = FutureProvider.autoDispose
+    .family<NotificationInbox, (Object, int)>(
+      (ref, key) =>
+          ref.watch(notificationRepositoryProvider(key.$1)).inbox(page: key.$2),
+      retry: (_, error) => null,
+    );
 final _preferences = FutureProvider.autoDispose
     .family<NotificationPreferences, Object>(
       (ref, scope) =>
@@ -73,8 +75,9 @@ final class NotificationActions {
   }
 }
 
-final inboxPageProvider = Provider.autoDispose.family<AsyncValue<NotificationInbox>?, int>((ref, page) {
-  if (page == 1) return ref.watch(inboxProvider);
-  final scope = ref.watch(memberScopeProvider);
-  return scope == null ? null : ref.watch(_inbox((scope, page)));
-});
+final inboxPageProvider = Provider.autoDispose
+    .family<AsyncValue<NotificationInbox>?, int>((ref, page) {
+      if (page == 1) return ref.watch(inboxProvider);
+      final scope = ref.watch(memberScopeProvider);
+      return scope == null ? null : ref.watch(_inbox((scope, page)));
+    });

@@ -48,13 +48,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     FocusScope.of(context).unfocus();
     _password.clear();
     _confirmation.clear();
-    setState(() { _mode = mode; _error = null; _sent = false; });
+    setState(() {
+      _mode = mode;
+      _error = null;
+      _sent = false;
+    });
   }
 
   Future<void> _submit() async {
-    if (_busy || ref.read(authProvider).isLoading || _form.currentState?.validate() != true) return;
+    if (_busy ||
+        ref.read(authProvider).isLoading ||
+        _form.currentState?.validate() != true) {
+      return;
+    }
     FocusScope.of(context).unfocus();
-    setState(() { _busy = true; _error = null; _sent = false; });
+    setState(() {
+      _busy = true;
+      _error = null;
+      _sent = false;
+    });
     try {
       final auth = ref.read(authProvider.notifier);
       switch (_mode) {
@@ -63,7 +75,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           if (mounted) setState(() => _sent = true);
           return;
         case _Mode.register:
-          await auth.register(name: _name.text, email: _email.text, password: _password.text, confirmation: _confirmation.text);
+          await auth.register(
+            name: _name.text,
+            email: _email.text,
+            password: _password.text,
+            confirmation: _confirmation.text,
+          );
         case _Mode.signIn:
           await auth.login(email: _email.text, password: _password.text);
       }
@@ -88,49 +105,112 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     final busy = _busy || auth.isLoading;
-    final title = switch (_mode) { _Mode.signIn => 'Sign in', _Mode.register => 'Create account', _Mode.recovery => 'Reset password' };
+    final title = switch (_mode) {
+      _Mode.signIn => 'Sign in',
+      _Mode.register => 'Create account',
+      _Mode.recovery => 'Reset password',
+    };
     final error = _error;
     return AppScaffold(
       header: AppHeader(title: title),
       maxWidth: AppSizes.formMax,
       body: Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Center(child: BrandLogo(width: 220)),
-          const SizedBox(height: AppSpacing.xl),
-          if (_mode == _Mode.register) ...[
-            AppTextField(label: 'Name', controller: _name, validator: AccountValidation.name, maxLength: 100),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          AppTextField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress, validator: AccountValidation.email, maxLength: 254),
-          if (_mode != _Mode.recovery) ...[
-            const SizedBox(height: AppSpacing.md),
-            AppPasswordField(label: 'Password', controller: _password, validator: (value) => AccountValidation.password(value, creating: _mode == _Mode.register), onSubmitted: _mode == _Mode.signIn ? (_) => _submit() : null),
-          ],
-          if (_mode == _Mode.register) ...[
-            const SizedBox(height: AppSpacing.md),
-            AppPasswordField(label: 'Confirm password', controller: _confirmation, validator: (value) => AccountValidation.confirmation(value, _password.text), onSubmitted: (_) => _submit()),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Center(child: BrandLogo(width: 220)),
+            const SizedBox(height: AppSpacing.xl),
+            if (_mode == _Mode.register) ...[
+              AppTextField(
+                label: 'Name',
+                controller: _name,
+                validator: AccountValidation.name,
+                maxLength: 100,
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+            AppTextField(
+              label: 'Email',
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              validator: AccountValidation.email,
+              maxLength: 254,
+            ),
+            if (_mode != _Mode.recovery) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppPasswordField(
+                label: 'Password',
+                controller: _password,
+                validator: (value) => AccountValidation.password(
+                  value,
+                  creating: _mode == _Mode.register,
+                ),
+                onSubmitted: _mode == _Mode.signIn ? (_) => _submit() : null,
+              ),
+            ],
+            if (_mode == _Mode.register) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppPasswordField(
+                label: 'Confirm password',
+                controller: _confirmation,
+                validator: (value) =>
+                    AccountValidation.confirmation(value, _password.text),
+                onSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              const Text('Use at least 12 characters, up to 72 UTF-8 bytes.'),
+            ],
+            if (error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                error is ApiFailure
+                    ? (error.fields.values
+                              .expand((messages) => messages)
+                              .firstOrNull ??
+                          error.message)
+                    : 'Unable to complete the request. Please retry.',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            if (_sent) ...[
+              const SizedBox(height: AppSpacing.md),
+              const Text(
+                'If eligible, a reset link will be sent. Check your email and follow the link on the website.',
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            AppButton(
+              label: _mode == _Mode.recovery ? 'Send reset link' : title,
+              fullWidth: true,
+              isLoading: busy,
+              onPressed: _submit,
+            ),
             const SizedBox(height: AppSpacing.sm),
-            const Text('Use at least 12 characters, up to 72 UTF-8 bytes.'),
+            if (_mode == _Mode.signIn) ...[
+              AppButton(
+                label: 'Create account',
+                variant: AppButtonVariant.outlined,
+                onPressed: busy ? null : () => _switch(_Mode.register),
+              ),
+              AppButton(
+                label: 'Forgot password?',
+                variant: AppButtonVariant.text,
+                onPressed: busy ? null : () => _switch(_Mode.recovery),
+              ),
+            ] else
+              AppButton(
+                label: 'Back to sign in',
+                variant: AppButtonVariant.text,
+                onPressed: busy ? null : () => _switch(_Mode.signIn),
+              ),
+            AppButton(
+              label: 'Continue as guest',
+              variant: AppButtonVariant.text,
+              onPressed: busy ? null : () => context.go(AppRoutes.home),
+            ),
           ],
-          if (error != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(error is ApiFailure ? (error.fields.values.expand((messages) => messages).firstOrNull ?? error.message) : 'Unable to complete the request. Please retry.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          if (_sent) ...[
-            const SizedBox(height: AppSpacing.md),
-            const Text('If eligible, a reset link will be sent. Check your email and follow the link on the website.'),
-          ],
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(label: _mode == _Mode.recovery ? 'Send reset link' : title, fullWidth: true, isLoading: busy, onPressed: _submit),
-          const SizedBox(height: AppSpacing.sm),
-          if (_mode == _Mode.signIn) ...[
-            AppButton(label: 'Create account', variant: AppButtonVariant.outlined, onPressed: busy ? null : () => _switch(_Mode.register)),
-            AppButton(label: 'Forgot password?', variant: AppButtonVariant.text, onPressed: busy ? null : () => _switch(_Mode.recovery)),
-          ] else
-            AppButton(label: 'Back to sign in', variant: AppButtonVariant.text, onPressed: busy ? null : () => _switch(_Mode.signIn)),
-          AppButton(label: 'Continue as guest', variant: AppButtonVariant.text, onPressed: busy ? null : () => context.go(AppRoutes.home)),
-        ]),
+        ),
       ),
     );
   }

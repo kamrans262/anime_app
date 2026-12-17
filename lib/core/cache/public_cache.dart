@@ -37,7 +37,9 @@ final class MemoryPublicCache implements PublicCache {
   }
 
   @override
-  Future<void> clear() async { _entries.clear(); }
+  Future<void> clear() async {
+    _entries.clear();
+  }
 }
 
 final class HivePublicCache implements PublicCache {
@@ -85,7 +87,12 @@ final class HivePublicCache implements PublicCache {
   Future<void> remove(String key) => _box.delete('$_prefix$key');
 
   @override
-  Future<void> clear() => _box.deleteAll(_box.keys.whereType<String>().where((key) => key.startsWith(_prefix)).toList());
+  Future<void> clear() => _box.deleteAll(
+    _box.keys
+        .whereType<String>()
+        .where((key) => key.startsWith(_prefix))
+        .toList(),
+  );
 }
 
 final publicCacheProvider = FutureProvider<PublicCache>((ref) async {

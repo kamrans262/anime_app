@@ -58,13 +58,13 @@ jobs:
 
   live-api:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Verify deployed public status and home endpoints
         run: |
           base=https://lively-azure-snail-57.hostingersite.com/api/v1
-          curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/status" -o status.json
-          curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/home" -o home.json
+          curl --fail --silent --show-error --connect-timeout 15 --max-time 25 --retry 2 --retry-delay 3 --retry-max-time 60 -H 'Accept: application/json' "$base/status" -o status.json
+          curl --fail --silent --show-error --connect-timeout 15 --max-time 25 --retry 2 --retry-delay 3 --retry-max-time 60 -H 'Accept: application/json' "$base/home" -o home.json
           python - <<'PY'
           import json
           with open('status.json') as f:
@@ -77,7 +77,7 @@ jobs:
           PY
           for endpoint in 'animes?per_page=2' genres schedule; do
             name=${endpoint%%\?*}
-            curl --fail --silent --show-error --max-time 25 -H 'Accept: application/json' "$base/$endpoint" -o "$name.json"
+            curl --fail --silent --show-error --connect-timeout 15 --max-time 25 --retry 2 --retry-delay 3 --retry-max-time 60 -H 'Accept: application/json' "$base/$endpoint" -o "$name.json"
           done
           python - <<'PY'
           import json
