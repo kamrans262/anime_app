@@ -25,7 +25,9 @@ class _WatchProgressState extends ConsumerState<WatchProgress> {
     if (_busy) return;
     final scope = ref.read(memberScopeProvider);
     if (scope == null) {
-      context.pushReplacement(AppRoutes.loginFor(AppRoutes.episode(widget.episodeId)));
+      context.pushReplacement(
+        AppRoutes.loginFor(AppRoutes.episode(widget.episodeId)),
+      );
       return;
     }
     final result = await showDialog<_Progress>(

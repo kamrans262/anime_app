@@ -123,6 +123,35 @@ class AuthController extends AsyncNotifier<MemberSession?> {
     }
   }
 
+  Future<void> refreshMember() async {
+    final session = state.asData?.value;
+    if (session == null) return;
+    try {
+      final member = await ref.read(authRepositoryProvider).me(session.token);
+      if (ref.mounted && state.asData?.value?.token == session.token) {
+        state = AsyncData(session.withMember(member));
+      }
+    } on ApiFailure catch (error) {
+      if (error.kind == FailureKind.unauthorized && ref.mounted) {
+        await expireIfCurrent(session.token);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> resendVerification() async {
+    final session = state.asData?.value;
+    if (session == null) return;
+    try {
+      await ref.read(authRepositoryProvider).resendVerification(session.token);
+    } on ApiFailure catch (error) {
+      if (error.kind == FailureKind.unauthorized && ref.mounted) {
+        await expireIfCurrent(session.token);
+      }
+      rethrow;
+    }
+  }
+
   Future<void> updateName(String name) async {
     final session = state.asData?.value;
     if (session == null || _busy) return;

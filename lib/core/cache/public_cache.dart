@@ -11,6 +11,7 @@ abstract interface class PublicCache {
   Future<CacheEntry?> read(String key);
   Future<void> write(String key, CacheEntry entry);
   Future<void> remove(String key);
+  Future<void> clear();
 }
 
 final class CacheEntry {
@@ -34,6 +35,9 @@ final class MemoryPublicCache implements PublicCache {
   Future<void> remove(String key) async {
     _entries.remove(key);
   }
+
+  @override
+  Future<void> clear() async { _entries.clear(); }
 }
 
 final class HivePublicCache implements PublicCache {
@@ -79,6 +83,9 @@ final class HivePublicCache implements PublicCache {
 
   @override
   Future<void> remove(String key) => _box.delete('$_prefix$key');
+
+  @override
+  Future<void> clear() => _box.deleteAll(_box.keys.whereType<String>().where((key) => key.startsWith(_prefix)).toList());
 }
 
 final publicCacheProvider = FutureProvider<PublicCache>((ref) async {

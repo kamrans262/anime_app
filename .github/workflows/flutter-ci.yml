@@ -32,7 +32,7 @@ jobs:
         run: |
           dart format lib test
           for p in $(git diff --name-only -- lib test pubspec.lock); do
-            echo "PHASE6_FILE:$p:$(base64 -w0 "$p")"
+            echo "PHASE7_FILE:$p:$(base64 -w0 "$p")"
           done
       - name: Static analysis
         run: flutter analyze

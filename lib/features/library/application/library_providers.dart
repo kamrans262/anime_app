@@ -7,33 +7,33 @@ import '../../catalog/domain/catalog_models.dart';
 import '../data/library_repository.dart';
 import '../domain/library_models.dart';
 
-final _bookmarks = FutureProvider.autoDispose.family<Page<Anime>, Object>(
-  (ref, scope) => ref.watch(libraryRepositoryProvider(scope)).bookmarks(),
+final _bookmarks = FutureProvider.autoDispose.family<Page<Anime>, (Object, int)>(
+  (ref, key) => ref.watch(libraryRepositoryProvider(key.$1)).bookmarks(page: key.$2),
   retry: (_, error) => null,
 );
-final _follows = FutureProvider.autoDispose.family<Page<Anime>, Object>(
-  (ref, scope) => ref.watch(libraryRepositoryProvider(scope)).follows(),
+final _follows = FutureProvider.autoDispose.family<Page<Anime>, (Object, int)>(
+  (ref, key) => ref.watch(libraryRepositoryProvider(key.$1)).follows(page: key.$2),
   retry: (_, error) => null,
 );
-final _history = FutureProvider.autoDispose.family<Page<WatchEntry>, Object>(
-  (ref, scope) => ref.watch(libraryRepositoryProvider(scope)).history(),
+final _history = FutureProvider.autoDispose.family<Page<WatchEntry>, (Object, int)>(
+  (ref, key) => ref.watch(libraryRepositoryProvider(key.$1)).history(page: key.$2),
   retry: (_, error) => null,
 );
 
 /// Wrappers switch provider identity on account changes and expose no previous user's data.
 final bookmarksProvider = Provider.autoDispose<AsyncValue<Page<Anime>>?>((ref) {
   final scope = ref.watch(memberScopeProvider);
-  return scope == null ? null : ref.watch(_bookmarks(scope));
+  return scope == null ? null : ref.watch(_bookmarks((scope, 1)));
 });
 final followsProvider = Provider.autoDispose<AsyncValue<Page<Anime>>?>((ref) {
   final scope = ref.watch(memberScopeProvider);
-  return scope == null ? null : ref.watch(_follows(scope));
+  return scope == null ? null : ref.watch(_follows((scope, 1)));
 });
 final historyProvider = Provider.autoDispose<AsyncValue<Page<WatchEntry>>?>((
   ref,
 ) {
   final scope = ref.watch(memberScopeProvider);
-  return scope == null ? null : ref.watch(_history(scope));
+  return scope == null ? null : ref.watch(_history((scope, 1)));
 });
 
 final _animeMember = AsyncNotifierProvider.autoDispose
@@ -97,14 +97,14 @@ class AnimeMemberController extends AsyncNotifier<AnimeMemberState> {
     (old) => old.withBookmark(enabled),
     (repo) => repo.bookmark(id, enabled),
     () async {
-      ref.invalidate(_bookmarks(scope));
+      ref.invalidate(_bookmarks);
     },
   );
   Future<void> follow(bool enabled) => _mutate(
     (old) => old.withFollow(enabled),
     (repo) => repo.follow(id, enabled),
     () async {
-      ref.invalidate(_follows(scope));
+      ref.invalidate(_follows);
     },
   );
   Future<void> rate(int? score) => _mutate(
@@ -122,7 +122,7 @@ final libraryActionsProvider = Provider.autoDispose<LibraryActions?>((ref) {
   final scope = ref.watch(memberScopeProvider);
   if (scope == null) return null;
   return LibraryActions(ref.watch(libraryRepositoryProvider(scope)), () {
-    if (ref.mounted) ref.invalidate(_history(scope));
+    if (ref.mounted) ref.invalidate(_history);
   });
 });
 
@@ -154,5 +154,51 @@ final class LibraryActions {
 final bookmarkRefreshProvider = Provider.autoDispose<void Function()?>((ref) {
   final scope = ref.watch(memberScopeProvider);
   if (scope == null) return null;
-  return () => ref.invalidate(_bookmarks(scope));
+  return () => ref.invalidate(_bookmarks);
+});
+
+enum LibrarySection { bookmarks, following, history }
+
+final libraryAnimePageProvider = Provider.autoDispose.family<AsyncValue<Page<Anime>>?, (LibrarySection, int)>((ref, key) {
+  final scope = ref.watch(memberScopeProvider);
+  if (scope == null) return null;
+  if (key.$1 == LibrarySection.bookmarks) {
+    return ref.watch(_bookmarks((scope, key.$2)));
+  }
+  return ref.watch(_follows((scope, key.$2)));
+});
+
+final libraryHistoryPageProvider = Provider.autoDispose.family<AsyncValue<Page<WatchEntry>>?, int>((ref, page) {
+  final scope = ref.watch(memberScopeProvider);
+  return scope == null ? null : ref.watch(_history((scope, page)));
+});
+
+final libraryRefreshProvider = Provider.autoDispose<void Function(LibrarySection)>((ref) {
+  return (section) {
+    switch (section) {
+      case LibrarySection.bookmarks: ref.invalidate(_bookmarks);
+      case LibrarySection.following: ref.invalidate(_follows);
+      case LibrarySection.history: ref.invalidate(_history);
+    }
+  };
+});
+
+final libraryRemoveProvider = Provider.autoDispose<Future<void> Function(LibrarySection, int)?>((ref) {
+  final scope = ref.watch(memberScopeProvider);
+  if (scope == null) return null;
+  final repository = ref.watch(libraryRepositoryProvider(scope));
+  return (section, id) async {
+    if (ref.read(memberScopeProvider) != scope) return;
+    switch (section) {
+      case LibrarySection.bookmarks: await repository.bookmark(id, false);
+      case LibrarySection.following: await repository.follow(id, false);
+      case LibrarySection.history: await repository.removeHistory(id);
+    }
+    if (ref.mounted && ref.read(memberScopeProvider) == scope) {
+      ref.read(libraryRefreshProvider)(section);
+      if (section != LibrarySection.history) {
+        ref.invalidate(_animeMember((scope, id)));
+      }
+    }
+  };
 });
